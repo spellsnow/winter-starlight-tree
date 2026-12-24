@@ -13,3 +13,8 @@
   from = "/api/wishes"
   to = "/.netlify/functions/wishes"
   status = 200
+
+[[redirects]]
+  from = "/api/replies"
+  to = "/.netlify/functions/replies"
+  status = 200

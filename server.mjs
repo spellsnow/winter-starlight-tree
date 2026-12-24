@@ -8,14 +8,30 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(root, 'data');
 const uploadDir = path.join(dataDir, 'uploads');
 const dataFile = path.join(dataDir, 'wishes.json');
+const replyFile = path.join(dataDir, 'replies.json');
 await fs.mkdir(uploadDir, {recursive:true});
 try { await fs.access(dataFile); } catch { await fs.writeFile(dataFile, '[]'); }
+try { await fs.access(replyFile); } catch { await fs.writeFile(replyFile, '[]'); }
 const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const readEntries = async () => JSON.parse(await fs.readFile(dataFile, 'utf8'));
 const writeEntries = async x => fs.writeFile(dataFile, JSON.stringify(x, null, 2));
 const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/api/replies' && req.method === 'GET') {
+      const list = JSON.parse(await fs.readFile(replyFile, 'utf8'));
+      res.writeHead(200, {'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'}); res.end(JSON.stringify(list)); return;
+    }
+    if (url.pathname === '/api/replies' && req.method === 'POST') {
+      const chunks = []; for await (const chunk of req) chunks.push(chunk);
+      let data; try { data = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { res.writeHead(400); res.end('请求格式无效'); return; }
+      const message = String(data.message || '').trim().slice(0,220);
+      const author = String(data.author || '星光旅人').trim().slice(0,40) || '星光旅人';
+      if (!message) { res.writeHead(400); res.end('请写下回信内容'); return; }
+      const entry = {id:crypto.randomUUID(),author,message,wishId:String(data.wishId||'').slice(0,90),createdAt:new Date().toISOString()};
+      const entries = JSON.parse(await fs.readFile(replyFile, 'utf8')); entries.unshift(entry); await fs.writeFile(replyFile, JSON.stringify(entries, null, 2));
+      res.writeHead(201, {'Content-Type':'application/json; charset=utf-8'}); res.end(JSON.stringify(entry)); return;
+    }
     if (url.pathname === '/api/wishes' && req.method === 'GET') {
       res.writeHead(200, {'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'}); res.end(JSON.stringify(await readEntries())); return;
     }

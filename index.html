@@ -265,7 +265,55 @@ body.modal-open{overflow:hidden}
 @keyframes starCoreBreath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2) drop-shadow(0 0 7px #fff4bbcc)}}
 .star:before{animation:starHaloBreath 3.8s ease-in-out infinite!important;will-change:opacity,transform}
 .star svg{animation:starCoreBreath 3.8s ease-in-out infinite}
+
+/* WebGL hero tree layer */
+.gl-tree{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+.webgl-ready .stage:before,.webgl-ready .stage:after{display:none!important}
+.webgl-ready #groundField{opacity:1}
+
+/* Textured ice-field canvas (replaces CSS disc once WebGL is ready) */
+.ground-field{position:absolute;left:0;top:0;width:100%;height:calc(100% + 48px);z-index:0;pointer-events:none;display:block;opacity:0;transition:opacity .8s ease}
+.webgl-ready .ground-field{opacity:1}
+
+/* Smaller North Star with layered bloom / lens flare */
+.star{width:clamp(58px,6.9vw,78px)!important;height:auto!important;aspect-ratio:1;top:6px!important}
+.star:before{width:232%!important;height:232%!important}
+.star:after{content:"";position:absolute;left:50%;top:50%;width:285%;height:285%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,252,235,.62) 0%,rgba(255,235,172,.38) 9%,rgba(255,211,119,.19) 22%,rgba(255,183,74,.075) 39%,rgba(255,163,43,.025) 55%,transparent 70%);filter:blur(8px);mix-blend-mode:screen;opacity:.9;animation:starFlareBreath 5.2s ease-in-out infinite}
+@keyframes starFlareBreath{0%,100%{opacity:.62;transform:translate(-50%,-50%) scale(.9)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+
+/* Reference web fonts: Cinzel / Cormorant Garamond / Caveat */
+.editorial-hero .eyebrow,.countdown-line,.intro-label,.letter-head,.letter-postmark,.sky-city{font-family:"Cinzel",Georgia,serif}
+.hero-sub,.hero-microhint,.intro-tip,.intro-tip .tip-en,.letter-enter,.env-address,.message{font-family:"Cormorant Garamond",Georgia,serif}
+.hero-microhint{font-size:12px;letter-spacing:.11em}
+.editorial-hero .lead{font-family:"Cormorant Garamond","Songti SC",Georgia,serif;font-size:14px;letter-spacing:.055em;max-width:420px;line-height:1.72}
+.letter-sheet{font-family:"Caveat","Bradley Hand","Kaiti SC",cursive}
+.letter-copy{font-family:"Caveat","Bradley Hand","Kaiti SC",cursive;font-size:clamp(20px,2.7vw,25px);line-height:1.58;letter-spacing:.015em}
+.letter-salutation{font-size:1.12em}
+.letter-signoff p{font-family:"Caveat","Bradley Hand",cursive}
+.letter-signoff span{font-family:"Cinzel",Georgia,serif;font-size:.42em;letter-spacing:.22em}
+.letter-enter{font-size:clamp(14px,1.35vw,18px);font-weight:500;letter-spacing:.03em}
+.env-address{font-size:clamp(13px,1.55vw,17px)}
+.intro-tip{letter-spacing:.07em}
+.intro-tip .tip-en{font-size:1.06em;letter-spacing:.08em}
+.dock-action{font-family:"Cormorant Garamond","Songti SC",Georgia,serif;font-size:13px;letter-spacing:.08em}
+.eyebrow{font-family:"Cinzel",Georgia,serif}
+@media (min-width:1000px){
+ .letter-copy{font-size:22px;line-height:1.58}
+ .letter-salutation{font-size:24px}
+ .letter-signoff{font-size:19px}
+ .letter-signoff span{font-size:8px}
+ .letter-enter{font-size:15px;padding:10px 30px}
+}
+
+/* Ensure the faded intro never intercepts pointer events after entering the tree */
+.intro.out{pointer-events:none!important}
+.intro.out .letter-view,.intro.out .envelope-wrap{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.intro.out *{pointer-events:none!important}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<link rel="stylesheet" href="features.css" />
 </head>
 <body>
 <canvas id="sky"></canvas><canvas id="snowfall"></canvas><div class="grain"></div>
@@ -345,6 +393,12 @@ body.modal-open{overflow:hidden}
   <button class="circle-glass-btn" id="musicBtn" type="button" aria-label="播放星夜八音盒" aria-pressed="false" title="星夜八音盒">
    <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
   </button>
+  <button class="circle-glass-btn" id="gestureBtn" type="button" aria-label="打开星尘手势视窗" title="星尘手势视窗">
+   <svg class="svg-ico" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8a6 6 0 0 0 12 0v-3a2 2 0 0 0-4 0"/></svg>
+  </button>
+  <button class="circle-glass-btn" id="snowTop" type="button" aria-label="落一场雪" title="落一场雪">
+   <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.2 3.4L12 6l2.8-2.6M9.2 20.6L12 18l2.8 2.6M3.2 10.5l3.6-.7-.6-3.6M20.8 13.5l-3.6.7.6 3.6M20.8 10.5l-3.6-.7.6-3.6M3.2 13.5l3.6.7-.6 3.6"/></svg>
+  </button>
   <button class="circle-glass-btn" id="langBtn" type="button" aria-label="切换中英文" title="中文 / English">中</button>
  </div>
  <section class="editorial-hero" aria-label="圣诞主题">
@@ -353,10 +407,10 @@ body.modal-open{overflow:hidden}
   <h1><span class="h1-line">Merry</span> <span class="h1-line">Christmas.</span></h1>
   <p class="hero-sub">May all your wishes find their stars.</p>
   <p class="lead">把这一年的温柔与星光，折进这棵圣诞树里送给你。</p>
-  <p class="hero-microhint">轻触树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福</p>
+  <p class="hero-microhint">轻触树顶星换色 · 双击树顶星唤雪橇 · 点击礼物抽上上签</p>
   <div class="count mobile-count"><i class="pulse"></i><span class="wish-count">1</span> 束星光实时在线</div>
  </section>
-  <section class="panel"><div class="stage" id="stage"><div class="tree" id="tree" aria-label="互动圣诞树"><canvas class="particle-tree" id="particleTree"></canvas><div class="star" id="star" role="button" aria-label="点击切换树顶星颜色"><svg viewBox="-55 -55 110 110" aria-hidden="true"><defs><radialGradient id="starFill" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fffef2"/><stop offset=".34" stop-color="#fff1a5"/><stop offset=".7" stop-color="#ffd34d"/><stop offset="1" stop-color="#ffb421"/></radialGradient></defs><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="url(#starFill)" stroke="#fff4c6" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="#fffbe8" opacity=".82" transform="rotate(22.5) scale(.54)"/></svg></div><div class="lights"><i class="bulb" style="left:41%;top:31%"></i><i class="bulb" style="left:62%;top:37%"></i><i class="bulb" style="left:35%;top:42%"></i><i class="bulb" style="left:68%;top:48%"></i><i class="bulb" style="left:30%;top:54%"></i><i class="bulb" style="left:73%;top:61%"></i><i class="bulb" style="left:24%;top:67%"></i><i class="bulb" style="left:79%;top:73%"></i><i class="bulb" style="left:19%;top:79%"></i><i class="bulb" style="left:82%;top:82%"></i></div></div></div><div class="hint">拖拽旋转粒子树 · 点击树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福</div><div class="message" id="message">愿你今夜被温柔照亮。</div><div class="controls"><button class="btn primary" id="wishBtn">挂一颗星愿</button><button class="btn" id="snowBtn">落一场雪</button><button class="btn" id="fireBtn">散成星云</button><button class="btn" id="shareBtn">分享给朋友</button></div></section>
+  <section class="panel"><div class="stage" id="stage"><canvas class="ground-field" id="groundField" aria-hidden="true"></canvas><div class="tree" id="tree" aria-label="互动圣诞树"><canvas class="gl-tree" id="glTree" aria-hidden="true"></canvas><canvas class="particle-tree" id="particleTree"></canvas><div class="star" id="star" role="button" aria-label="点击切换树顶星颜色"><svg viewBox="-55 -55 110 110" aria-hidden="true"><defs><radialGradient id="starFill" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fffef2"/><stop offset=".34" stop-color="#fff1a5"/><stop offset=".7" stop-color="#ffd34d"/><stop offset="1" stop-color="#ffb421"/></radialGradient></defs><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="url(#starFill)" stroke="#fff4c6" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="#fffbe8" opacity=".82" transform="rotate(22.5) scale(.54)"/></svg></div><div class="lights"><i class="bulb" style="left:41%;top:31%"></i><i class="bulb" style="left:62%;top:37%"></i><i class="bulb" style="left:35%;top:42%"></i><i class="bulb" style="left:68%;top:48%"></i><i class="bulb" style="left:30%;top:54%"></i><i class="bulb" style="left:73%;top:61%"></i><i class="bulb" style="left:24%;top:67%"></i><i class="bulb" style="left:79%;top:73%"></i><i class="bulb" style="left:19%;top:79%"></i><i class="bulb" style="left:82%;top:82%"></i></div></div></div><div class="hint">拖拽旋转粒子树 · 点击树顶星换色 · 双击树顶星唤雪橇 · 点击礼物抽上上签</div><div class="message" id="message">愿你今夜被温柔照亮。</div><div class="controls"><button class="btn primary" id="wishBtn">挂一颗星愿</button><button class="btn" id="snowBtn">落一场雪</button><button class="btn" id="fireBtn">散成星云</button><button class="btn" id="shareBtn">分享给朋友</button></div></section>
   <nav class="bottom-left-dock" aria-label="场景功能">
    <button class="dock-action" id="dockNebula" type="button"><svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg><span>星云</span></button>
    <div class="dock-sep"></div>
@@ -366,9 +420,9 @@ body.modal-open{overflow:hidden}
    <div class="dock-sep"></div>
    <button class="dock-action" id="dockPost" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>北极邮局</span></button>
    <div class="dock-sep"></div>
-   <button class="dock-action" id="dockSnow" type="button"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.2 3.4L12 6l2.8-2.6M9.2 20.6L12 18l2.8 2.6M3.2 10.5l3.6-.7-.6-3.6M20.8 13.5l-3.6.7.6 3.6M20.8 10.5l-3.6-.7.6-3.6M3.2 13.5l3.6.7-.6 3.6"/></svg><span>落雪</span></button>
+   <button class="dock-action" id="dockFriend" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/><path d="M14 14.8c1.4-1.6 3.4-.7 3.4.9 0 1.4-2.1 2.5-3.4 3.3-1.3-.8-3.4-1.9-3.4-3.3 0-1.6 2-.7 3.4-.9z" fill="currentColor" stroke="none"/></svg><span>好友来信</span></button>
    <div class="dock-sep"></div>
-   <button class="dock-action" id="dockShare" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>分享</span></button>
+   <button class="dock-action" id="dockCustom" type="button"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>定制贺卡</span></button>
   </nav>
   <div class="sky-cities" aria-hidden="true">
    <span class="sky-city" style="left:17%;top:14%" data-tz="Asia/Shanghai">Shanghai · CN <b>--:--</b></span>
@@ -385,6 +439,109 @@ body.modal-open{overflow:hidden}
   </div>
    <div class="footer">NORTH POLE · STARLIGHT LETTER · 2026</div>
 </main>
+<div class="feature-modal" id="gestureModal" aria-hidden="true">
+ <div class="feature-panel gesture-panel" role="dialog" aria-modal="true" aria-labelledby="gestureTitle">
+  <button class="feature-close" type="button" data-close="gestureModal" aria-label="关闭星尘手势视窗">×</button>
+  <div class="feature-kicker">STARDUST GESTURE MIRROR</div>
+  <h2 class="feature-title" id="gestureTitle">星尘手势视窗</h2>
+  <p class="feature-sub" id="gestureStatus">正在唤醒星光镜头…</p>
+  <div class="gesture-stage" id="gestureStage">
+   <video id="gestureVideo" playsinline muted></video>
+   <canvas id="gestureOverlay"></canvas>
+   <div class="gesture-placeholder" id="gesturePlaceholder"><b>✦</b><span>伸手 · 让星尘回应你</span></div>
+  </div>
+  <div class="gesture-grid" id="gestureGrid">
+   <button class="gesture-cell" type="button" data-gesture="palm">🖐 张掌 · 星云</button>
+   <button class="gesture-cell" type="button" data-gesture="fist">✊ 握拳 · 聚树</button>
+   <button class="gesture-cell" type="button" data-gesture="ok">👌 OK · 换星色</button>
+   <button class="gesture-cell" type="button" data-gesture="peace">✌️ 比耶 · 礼花</button>
+   <button class="gesture-cell" type="button" data-gesture="one">☝️ 单指 · 落雪</button>
+   <button class="gesture-cell" type="button" data-gesture="heart">🫶 比心 · 雪橇</button>
+  </div>
+  <p class="feature-note">手势在本地浏览器识别，不会上传画面；不允许摄像头时，也可以直接点击上方手势按钮施法。</p>
+ </div>
+</div>
+
+<div class="feature-modal" id="repliesModal" aria-hidden="true">
+ <div class="feature-panel paper-panel" role="dialog" aria-modal="true" aria-labelledby="repliesTitle">
+  <button class="feature-close" type="button" data-close="repliesModal" aria-label="关闭好友来信">×</button>
+  <div class="feature-kicker">FRIEND'S LETTER</div>
+  <h2 class="feature-title" id="repliesTitle">好友来信 · 树下的回响</h2>
+  <p class="feature-sub">写一封回信，让火漆把它封存在树下的雪里。</p>
+  <div class="reply-list" id="replyList"><p class="reply-empty">还没有回信，写下第一封吧。</p></div>
+  <div class="reply-form">
+   <div class="reply-row"><input id="replyAuthor" maxlength="40" placeholder="你的署名（选填）"><span>回信将封存在树下</span></div>
+   <textarea id="replyMessage" maxlength="220" placeholder="写下你的回信……"></textarea>
+   <div class="feature-actions"><button class="btn primary" id="replySubmit" type="button">火漆封存回信</button></div>
+  </div>
+ </div>
+</div>
+
+<div class="feature-modal" id="fortuneModal" aria-hidden="true">
+ <div class="fortune-sheet" role="dialog" aria-modal="true" aria-labelledby="fortuneTitle">
+  <button class="feature-close fortune-close" type="button" data-close="fortuneModal" aria-label="关闭上上签">×</button>
+  <div class="fortune-cap">NO. I · 上上签</div>
+  <div class="fortune-star" aria-hidden="true">✦</div>
+  <h2 id="fortuneTitle">冬夜暖炉签</h2>
+  <div class="fortune-rule"></div>
+  <div class="fortune-rows"><div><span>今夜宜</span><b id="fortuneGood">围炉夜话</b></div><div><span>幸运物</span><b id="fortuneItem">暖灯热茶</b></div></div>
+  <p id="fortuneCopy">把这一年的故事，慢慢讲给愿意听的人。</p>
+  <button class="btn primary" id="fortuneAccept" type="button">收下祝福</button>
+ </div>
+</div>
+
+<div class="feature-modal" id="customModal" aria-hidden="true">
+ <div class="feature-panel custom-panel" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+  <button class="feature-close" type="button" data-close="customModal" aria-label="关闭定制贺卡">×</button>
+  <div class="feature-kicker">BESPOKE EDITION</div>
+  <h2 class="feature-title" id="customTitle">定制专属星光贺卡</h2>
+  <p class="feature-sub">写下称呼、正文与落款，生成一条只属于你们的星光来信链接。</p>
+  <div class="custom-grid">
+   <label>收信人称呼<input id="customTo" maxlength="24" placeholder="亲爱的你"></label>
+   <label>你的落款<input id="customFrom" maxlength="24" placeholder="冬夜星光"></label>
+   <label class="full">手写信正文<textarea id="customMessage" maxlength="180" placeholder="愿你的每一个心愿，都被星光温柔接住。"></textarea></label>
+  </div>
+  <div class="wax-pick"><span>火漆色彩</span><label><input type="radio" name="wax" value="rose" checked><i class="wax-dot rose"></i>玫瑰红</label><label><input type="radio" name="wax" value="gold"><i class="wax-dot gold"></i>流金</label><label><input type="radio" name="wax" value="ice"><i class="wax-dot ice"></i>冰蓝</label></div>
+  <div class="feature-actions"><button class="btn primary" id="customBuild" type="button">生成专属贺卡链接</button><button class="btn" id="customPreview" type="button">预览信纸</button></div>
+  <div class="custom-result" id="customResult" hidden><input id="customLink" readonly aria-label="专属贺卡链接"><div class="feature-actions"><button class="btn primary" id="customCopy" type="button">复制链接</button><button class="btn" id="customShare" type="button">分享给朋友</button></div><p id="customStatus"></p></div>
+ </div>
+</div>
+
+<div class="sleigh-run" id="sleighRun" aria-hidden="true">
+ <svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="sleighGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c7"/><stop offset=".48" stop-color="#e6bc6e"/><stop offset="1" stop-color="#9a6c2c"/></linearGradient>
+   <linearGradient id="sleighRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d54a43"/><stop offset=".55" stop-color="#a52c33"/><stop offset="1" stop-color="#67151e"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#sleighGold)" stroke-linecap="round">
+   <path d="M4 106 C45 92 75 102 111 86" stroke-width="1.4" stroke-dasharray="1 7" opacity=".72"/>
+   <path d="M21 118 C59 105 89 112 122 97" stroke-width="1" stroke-dasharray="1 8" opacity=".45"/>
+  </g>
+  <g fill="#ffe7a8"><path d="M25 96l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/><circle cx="57" cy="97" r="1.3"/><circle cx="84" cy="93" r="1.7"/><circle cx="113" cy="78" r="1.1"/><circle cx="134" cy="66" r="1.2"/></g>
+  <path d="M292 64 Q279 55 265 62" fill="none" stroke="#f0d18b" stroke-width="1.4" stroke-dasharray="2 4"/>
+  <g>
+   <ellipse cx="255" cy="69" rx="27" ry="12" fill="#e6c27d"/>
+   <path d="M275 65 Q286 55 292 38 L303 42 Q297 58 290 77 L279 77 Z" fill="#e6c27d"/>
+   <ellipse cx="298" cy="36" rx="10" ry="6.8" transform="rotate(-28 298 36)" fill="#f0d293"/>
+   <path d="M296 29 Q289 18 282 13 M297 26 Q303 15 310 11 M302 26 Q311 22 318 22" fill="none" stroke="#f7e3ae" stroke-width="2" stroke-linecap="round"/>
+   <circle cx="301" cy="33" r="1.35" fill="#3b2714"/>
+   <path d="M238 78 Q226 82 229 93" fill="none" stroke="#d8b26f" stroke-width="3" stroke-linecap="round"/>
+   <path d="M239 76 L235 103 M250 79 L249 103 M270 77 L276 101 M281 73 L289 97" fill="none" stroke="#e6c27d" stroke-width="4" stroke-linecap="round"/>
+   <path d="M306 28 Q315 21 321 24" fill="none" stroke="#f4d998" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g>
+   <path d="M53 92 Q73 105 120 102 L214 100 Q232 97 234 85" fill="none" stroke="url(#sleighGold)" stroke-width="3.6" stroke-linecap="round"/>
+   <path d="M86 83 L84 96 M105 84 L104 99 M188 82 L192 98 M208 78 L213 94" fill="none" stroke="#c79c52" stroke-width="2"/>
+   <path d="M61 69 Q65 55 80 56 L150 59 L167 48 Q184 58 204 53 L218 62 L216 82 L88 83 Z" fill="url(#sleighRed)" stroke="url(#sleighGold)" stroke-width="1.6"/>
+   <path d="M61 69 Q48 68 46 56 Q50 49 58 53" fill="none" stroke="url(#sleighGold)" stroke-width="3.4" stroke-linecap="round"/>
+   <rect x="132" y="43" width="19" height="19" rx="2" fill="#f2c65c" stroke="#ffe6a0" stroke-width=".8"/><path d="M141.5 43v19M132 52.5h19" stroke="#a33a33" stroke-width="2.6"/>
+   <rect x="150" y="47" width="16" height="15" rx="2" fill="#5c77e4" stroke="#c5d2ff" stroke-width=".7"/><path d="M158 47v15M150 54.5h16" stroke="#f9edc4" stroke-width="2.2"/>
+   <path d="M108 70 Q112 61 119 65 Q124 62 126 70 L125 82 L108 82Z" fill="#ffdf8b" stroke="#ffeab4" stroke-width=".8"/>
+   <circle cx="213" cy="66" r="2.2" fill="#ffe3a0"/><circle cx="221" cy="72" r="1.6" fill="#ffe3a0"/>
+  </g>
+ </svg>
+</div>
+
 <div class="qr-modal" id="qrModal"><div class="qr-box"><h2>扫描 · 把祝福寄到圣诞树</h2><p>手机扫描后可上传照片并留下寄语</p><img id="qrImage" alt="本页地址二维码"><div class="qr-url" id="qrUrl"></div><p class="qr-warning" id="qrWarning"></p><button class="btn" id="qrClose">关闭</button></div></div>
 <script>
 const canvas=document.querySelector('#sky'),ctx=canvas.getContext('2d'),stage=document.querySelector('#stage'),message=document.querySelector('#message'),star=document.querySelector('#star');let W,H,dpr,particles=[],snowflakes=[],bursts=[];
@@ -437,7 +594,7 @@ addEventListener('resize',resizeSnow);resizeSnow();requestAnimationFrame(drawSno
 function snow(){for(let i=0;i<110;i++)snowflakes.push(makeSnowflake());treeState.snowTarget=Math.min(1,(treeState.snowTarget||.30)+.26);message.textContent=treeState.snowTarget>=1?'雪越积越厚，圣诞树下的雪地已经铺满啦。':'雪落下来了，树下的新雪又厚了一点。'}
 
 function fire(x=W/2,y=H*.4){const colors=['255,217,128','183,239,255','232,136,145'];for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,v=Math.random()*3+1;bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:colors[i%3],life:1})}message.textContent='星光在夜空里开了一朵花。'}
-const treeCanvas=document.querySelector('#particleTree'),treeCtx=treeCanvas.getContext('2d'),treeState={w:0,h:0,angle:.2,tilt:.06,targetTilt:.06,scatter:0,scatterTarget:0,particles:[],sprites:{},last:0,dragging:false,dragX:0,dragY:0,snow:.30,snowTarget:.30};
+const treeCanvas=document.querySelector('#particleTree'),treeCtx=treeCanvas.getContext('2d'),treeState={w:0,h:0,angle:.2,tilt:.06,targetTilt:.06,scatter:0,scatterTarget:0,particles:[],sprites:{},last:0,dragging:false,dragX:0,dragY:0,snow:.30,snowTarget:.30};window.treeState=treeState;
 function treeGlow(rgb){
   const c=document.createElement('canvas');c.width=c.height=64;
   const g=c.getContext('2d'),grad=g.createRadialGradient(32,32,0,32,32,32);
@@ -482,7 +639,7 @@ function buildTreeParticles(){
     mainRibbon.push(add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,'gold',2.2+rnd()*2.4,.58+rnd()*.3,'ribbon','gold','glow',0));
   }
   ribbons.push(mainRibbon);
-  const ornCount=Math.round(22*Math.min(1.55,Math.max(1,sizeK)));
+  const ornCount=Math.round(20*Math.min(1.38,Math.max(1,sizeK)));
   for(let i=0;i<ornCount;i++){
     const t=.13+i/ornCount*.8,a=i*2.399+.6,R=(baseR*Math.pow(t,.88)+2)*1.04;
     const color=i%7===0?'rose':i%11===0?'ice':'gold';
@@ -615,10 +772,11 @@ function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
 }
 
 function drawTreeBow(cx,cy,w,h,cosT,sinT,focal){
+  const bf=Math.max(0,1-treeState.scatter*2.4);if(bf<=.02)return;
   const k=w/350,t=.15,R=(w*.395*Math.pow(t,.88)+4)*1.02,a=-2.35+treeState.angle;
   const wx=Math.cos(a)*R,wz=Math.sin(a)*R,wy=(h*.132+t*h*.742)-h*.5,y1=wy*cosT-wz*sinT,z2=wy*sinT+wz*cosT,pr=focal/(focal+z2);
   const sx=cx+wx*pr,sy=cy+y1*pr,ctx=treeCtx;
-  ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.sin(treeState.angle*.7)*.12-.12);const bz=pr*k*(w>500?.62:.86);ctx.scale(bz,bz);
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.sin(treeState.angle*.7)*.12-.12);ctx.globalAlpha=bf;const bz=pr*k*(w>500?.62:.86);ctx.scale(bz,bz);
   // trailing tails
   ctx.fillStyle='#8e1724';
   ctx.beginPath();ctx.moveTo(-3,4);ctx.quadraticCurveTo(-13,15,-24,29);ctx.lineTo(-14,31);ctx.quadraticCurveTo(-5,18,1,8);ctx.closePath();ctx.fill();
@@ -714,6 +872,7 @@ function drawGiftBoxes(level,t){
     items.push({g,sx:cx+x1*pr,sy:cy+y1*pr,pr:pr*k,z2});
   }
   items.sort((a,b)=>b.z2-a.z2);
+  treeState.giftHits=items.map(it=>({x:it.sx+it.g.w*it.pr*.12,y:it.sy-it.g.h*it.pr*.52,r:Math.max(it.g.w,it.g.h)*it.pr*.72,z2:it.z2}));
   for(const it of items){
     treeCtx.save();treeCtx.translate(it.sx,it.sy);treeCtx.scale(it.pr,it.pr);
     drawGiftBox({...it.g,cx:0,by:0},level);
@@ -736,10 +895,11 @@ function drawTreeParticles(t){
   treeState.scatter+=(treeState.scatterTarget-treeState.scatter)*.042*dt;treeState.snow+=(treeState.snowTarget-treeState.snow)*.04*dt;
   const w=treeState.w,h=treeState.h,cx=w*.5,cy=h*.5,cosA=Math.cos(treeState.angle),sinA=Math.sin(treeState.angle),cosT=Math.cos(treeState.tilt),sinT=Math.sin(treeState.tilt),focal=h*1.55,cool=star.classList.contains('blue');
   treeCtx.clearRect(0,0,w,h);
+  const groundFade=Math.max(0,1-treeState.scatter*1.35),groundY=cy+h*.374;
+  if(!window.TreeGLReady){
   const halo=treeCtx.createRadialGradient(cx,cy+h*.06,0,cx,cy+h*.06,h*.6);
   halo.addColorStop(0,'rgba(45,53,170,.16)');halo.addColorStop(.42,'rgba(58,33,139,.08)');halo.addColorStop(1,'rgba(0,0,0,0)');
   treeCtx.fillStyle=halo;treeCtx.fillRect(0,0,w,h);
-  const groundFade=Math.max(0,1-treeState.scatter*1.35),groundY=cy+h*.374;
   if(groundFade>.01){
     treeCtx.save();treeCtx.globalCompositeOperation='lighter';treeCtx.globalAlpha=groundFade;treeCtx.translate(cx,groundY);treeCtx.scale(1,.32);
     const pool=treeCtx.createRadialGradient(0,0,0,0,0,w*.5);
@@ -783,6 +943,7 @@ function drawTreeParticles(t){
         treeCtx.lineWidth=pass?1.1:3.4;treeCtx.globalAlpha=fade*(pass?.55:.22);treeCtx.stroke();
       }
     }
+  }
   }
   treeCtx.globalAlpha=1;treeCtx.globalCompositeOperation='source-over';
   drawTreeBow(cx,cy,w,h,cosT,sinT,focal);
@@ -835,13 +996,12 @@ guestModal.addEventListener('click',e=>{if(e.target===guestModal)closeGuest()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(qrModal.classList.contains('open'))qrModal.classList.remove('open');else if(guestModal.classList.contains('open'))closeGuest()}});
 const presenceBtn=document.querySelector('#presenceBtn');presenceBtn.onclick=()=>openGuest(false,true);
 
-const dockNebula=document.querySelector('#dockNebula'),dockSpark=document.querySelector('#dockSpark'),dockWish=document.querySelector('#dockWish'),dockPost=document.querySelector('#dockPost'),dockSnow=document.querySelector('#dockSnow'),dockShare=document.querySelector('#dockShare');
+const dockNebula=document.querySelector('#dockNebula'),dockSpark=document.querySelector('#dockSpark'),dockWish=document.querySelector('#dockWish'),dockPost=document.querySelector('#dockPost');
 dockNebula.onclick=()=>{document.querySelector('#fireBtn').click();dockNebula.classList.toggle('on',!!treeState.scatterTarget)};
 dockSpark.onclick=()=>{for(let i=0;i<3;i++)setTimeout(()=>fire(W*(.16+Math.random()*.68),H*(.12+Math.random()*.32)),i*110);message.textContent='放一束星光，照亮今夜的愿望。'};
 dockWish.onclick=()=>{openGuest(true);message.textContent='在树下写下你的星愿吧。'};
 dockPost.onclick=()=>openGuest(false,true);
-dockSnow.onclick=()=>document.querySelector('#snowBtn').click();
-dockShare.onclick=()=>document.querySelector('#shareBtn').click();
+const snowTop=document.querySelector('#snowTop');if(snowTop)snowTop.onclick=()=>document.querySelector('#snowBtn').click();
 
 /* Countdown to Christmas Eve midnight */
 function updateCountdown(){
@@ -900,8 +1060,8 @@ musicBtn.onclick=()=>{
 /* Lightweight EN/ZH switch for the editorial hero and controls */
 let uiLang='zh';
 const langBtn=document.querySelector('#langBtn');
-const zhCopy={lead:'把这一年的温柔与星光，折进这棵圣诞树里送给你。',microhint:'轻触树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福',hint:'拖拽旋转粒子树 · 点击树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福',wish:'挂一颗星愿',snow:'落一场雪',scatter:'散成星云',gather:'聚成树形',share:'分享给朋友',dock:['星云','放星光','挂星愿','北极邮局','落雪','分享'],presence:'束星光实时在线'};
-const enCopy={lead:'Folding a year of warmth and quiet starlight into this tree for you.',microhint:'Tap the top star for colour · Double-click the sky for snow · Tap the lights for a blessing',hint:'Drag to spin the particle tree · Tap the top star to change colour · Double-click the sky for snow',wish:'Hang a Wish',snow:'Let It Snow',scatter:'Nebula',gather:'Gather Tree',share:'Share',dock:['Nebula','Spark','Hang Wish','North Pole','Snow','Share'],presence:'live wishes'};
+const zhCopy={lead:'把这一年的温柔与星光，折进这棵圣诞树里送给你。',microhint:'轻触树顶星换色 · 双击树顶星唤雪橇 · 点击礼物抽上上签',hint:'拖拽旋转粒子树 · 点击树顶星换色 · 双击树顶星唤雪橇 · 点击礼物抽上上签',wish:'挂一颗星愿',snow:'落一场雪',scatter:'散成星云',gather:'聚成树形',share:'分享给朋友',dock:['星云','放星光','挂星愿','北极邮局','好友来信','定制贺卡'],presence:'束星光实时在线'};
+const enCopy={lead:'Folding a year of warmth and quiet starlight into this tree for you.',microhint:'Tap the top star for colour · Double-tap it for the sleigh · Tap a gift for a fortune',hint:'Drag to spin the particle tree · Tap the top star to change colour · Double-tap it for the sleigh',wish:'Hang a Wish',snow:'Let It Snow',scatter:'Nebula',gather:'Gather Tree',share:'Share',dock:['Nebula','Spark','Hang Wish','North Pole',"Friend's Letter",'Personalize'],presence:'live wishes'};
 function setLangBtnText(){langBtn.textContent=uiLang==='en'?'EN':'中';langBtn.title=uiLang==='en'?'Switch to 中文':'Switch to English'}
 function applyLang(lang){
   uiLang=lang;const c=lang==='en'?enCopy:zhCopy;const set=(sel,txt)=>{const el=document.querySelector(sel);if(el)el.textContent=txt};
@@ -917,4 +1077,8 @@ function applyLang(lang){
 langBtn.onclick=()=>{applyLang(uiLang==='zh'?'en':'zh');message.textContent=uiLang==='en'?'English editorial mode on.':'已切回中文。'};
 
 </script>
+<script src="vendor/three.min.js"></script>
+<script src="tree3d.js"></script>
+<script src="groundfx.js"></script>
+<script src="features.js"></script>
 </body></html>
