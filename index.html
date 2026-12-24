@@ -899,6 +899,25 @@ function drawWishString(ctx,cw,ch,pr){
   ctx.fillStyle='#ffe5a1';ctx.beginPath();ctx.arc(0,-ch/2-cw*.34,Math.max(1.2,2.1*pr),0,6.283);ctx.fill();
   ctx.fillStyle='rgba(255,222,140,.18)';ctx.beginPath();ctx.arc(0,-ch/2-cw*.34,Math.max(3.5,6*pr),0,6.283);ctx.fill();
 }
+function drawWishCardPaper(ctx,cw,ch,pr){
+  const g=ctx.createLinearGradient(-cw*.5,-ch*.5,cw*.5,ch*.5);
+  g.addColorStop(0,'#12613f');g.addColorStop(.44,'#0c492f');g.addColorStop(1,'#062d1d');
+  ctx.fillStyle=g;ctx.fillRect(-cw/2,-ch/2,cw,ch);
+  ctx.save();ctx.beginPath();ctx.rect(-cw/2,-ch/2,cw,ch);ctx.clip();
+  const gg=ctx.createRadialGradient(-cw*.16,-ch*.3,0,0,0,cw*.9);gg.addColorStop(0,'rgba(96,210,142,.2)');gg.addColorStop(.55,'rgba(34,130,84,.06)');gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ctx.fillRect(-cw/2,-ch/2,cw,ch);
+  const step=Math.max(7,cw*.15);
+  ctx.lineWidth=Math.max(.5,cw*.009);
+  ctx.strokeStyle='rgba(255,231,173,.10)';
+  for(let d=-ch;d<cw+ch;d+=step){ctx.beginPath();ctx.moveTo(-cw/2+d,-ch/2);ctx.lineTo(-cw/2+d-ch,ch/2);ctx.stroke()}
+  ctx.strokeStyle='rgba(198,244,203,.075)';
+  for(let d=-ch+step*.5;d<cw+ch;d+=step*2){ctx.beginPath();ctx.moveTo(-cw/2+d,ch/2);ctx.lineTo(-cw/2+d+ch*.5,-ch/2);ctx.stroke()}
+  const sheen=ctx.createLinearGradient(-cw/2,-ch/2,cw/2,ch/2);sheen.addColorStop(0,'rgba(255,255,255,.18)');sheen.addColorStop(.28,'rgba(255,255,255,.02)');sheen.addColorStop(.58,'rgba(255,255,255,.07)');sheen.addColorStop(1,'rgba(0,0,0,.2)');ctx.fillStyle=sheen;ctx.fillRect(-cw/2,-ch/2,cw,ch);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,226,159,.88)';ctx.lineWidth=Math.max(.8,1.25*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
+  ctx.strokeStyle='rgba(255,237,192,.34)';ctx.lineWidth=Math.max(.5,.75*pr);const m=cw*.06;ctx.strokeRect(-cw/2+m,-ch/2+m,cw-m*2,ch-m*2);
+  ctx.fillStyle='rgba(255,235,180,.82)';
+  for(const ax of [-1,1])for(const ay of [-1,1]){ctx.beginPath();ctx.arc(ax*(cw/2-cw*.072),ay*(ch/2-cw*.072),Math.max(.65,cw*.017),0,6.283);ctx.fill()}
+}
 function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
   treeState.wishHits=[];
   if(!treeWishCards.length||scatter>.46)return;
@@ -920,48 +939,45 @@ function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
     if(hasPhoto){
       const cw=w*(i===0?.16:.145)*pr*multi,pad=cw*.085,iw=cw-pad*2,ih=iw*.94,ch=pad+ih+cw*.28+pad;
       drawWishString(ctx,cw,ch,pr);
-      ctx.shadowColor='rgba(255,211,124,.5)';ctx.shadowBlur=cw*.28;
-      ctx.fillStyle='#fff9ed';ctx.fillRect(-cw/2,-ch/2,cw,ch);
+      ctx.shadowColor='rgba(255,211,124,.45)';ctx.shadowBlur=cw*.28;
+      drawWishCardPaper(ctx,cw,ch,pr);
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
-      ctx.strokeStyle='rgba(120,85,42,.42)';ctx.lineWidth=Math.max(.8,1.2*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
       ctx.save();ctx.beginPath();ctx.rect(-cw/2+pad,-ch/2+pad,iw,ih);ctx.clip();
       const ir=img.naturalWidth/img.naturalHeight,br=iw/ih;let sw,sh,ix,iy;
       if(ir>br){sh=img.naturalHeight;sw=sh*br;ix=(img.naturalWidth-sw)/2;iy=0}else{sw=img.naturalWidth;sh=sw/br;ix=0;iy=(img.naturalHeight-sh)/2}
       ctx.drawImage(img,ix,iy,sw,sh,-cw/2+pad,-ch/2+pad,iw,ih);
       let vg=ctx.createLinearGradient(0,-ch/2+pad+ih*.55,0,-ch/2+pad+ih);vg.addColorStop(0,'rgba(20,10,20,0)');vg.addColorStop(1,'rgba(20,10,20,.22)');ctx.fillStyle=vg;ctx.fillRect(-cw/2+pad,-ch/2+pad,iw,ih);
+      ctx.strokeStyle='rgba(255,235,184,.68)';ctx.lineWidth=Math.max(.7,.95*pr);ctx.strokeRect(-cw/2+pad+.5,-ch/2+pad+.5,iw-1,ih-1);
       ctx.restore();
       const cap=(c.item.author||'冬夜来信').trim().slice(0,14);
-      ctx.fillStyle='#5a422c';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cap,0,ch/2-cw*.13);
+      ctx.fillStyle='#ffe7ae';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cap,0,ch/2-cw*.13);
     } else if(c.item.photo){
       const cw=w*(i===0?.16:.145)*pr*multi,pad=cw*.085,iw=cw-pad*2,ih=iw*.94,ch=pad+ih+cw*.28+pad;
       drawWishString(ctx,cw,ch,pr);
-      ctx.shadowColor='rgba(255,211,124,.5)';ctx.shadowBlur=cw*.28;
-      ctx.fillStyle='#fff9ed';ctx.fillRect(-cw/2,-ch/2,cw,ch);
+      ctx.shadowColor='rgba(255,211,124,.45)';ctx.shadowBlur=cw*.28;
+      drawWishCardPaper(ctx,cw,ch,pr);
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
-      ctx.strokeStyle='rgba(120,85,42,.42)';ctx.lineWidth=Math.max(.8,1.2*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
       const ix=-cw/2+pad,iy=-ch/2+pad;
-      let bg=ctx.createLinearGradient(0,iy,0,iy+ih);bg.addColorStop(0,'#2c3d7c');bg.addColorStop(1,'#131b40');ctx.fillStyle=bg;ctx.fillRect(ix,iy,iw,ih);
+      let bg=ctx.createLinearGradient(0,iy,0,iy+ih);bg.addColorStop(0,'#104835');bg.addColorStop(1,'#041b12');ctx.fillStyle=bg;ctx.fillRect(ix,iy,iw,ih);
       let shg=ctx.createRadialGradient(0,iy+ih*.42,0,0,iy+ih*.42,iw*.55);shg.addColorStop(0,'rgba(255,222,150,.24)');shg.addColorStop(1,'rgba(255,222,150,0)');ctx.fillStyle=shg;ctx.fillRect(ix,iy,iw,ih);
-      ctx.fillStyle='#ffe4a2';ctx.font=`${Math.max(12,Math.round(cw*.28))}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,iy+ih*.38);
+      ctx.fillStyle='#ffe7ae';ctx.font=`${Math.max(12,Math.round(cw*.28))}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,iy+ih*.38);
       ctx.fillStyle='rgba(255,238,200,.72)';ctx.font=`${Math.max(6,Math.round(cw*.13))}px "Kaiti SC","Songti SC",serif`;ctx.fillText('星光显影中…',0,iy+ih*.69);
       ctx.strokeStyle='rgba(255,231,171,.28)';ctx.lineWidth=Math.max(.7,1*pr);ctx.beginPath();ctx.moveTo(-iw*.2,iy+ih*.81);ctx.lineTo(iw*.2,iy+ih*.81);ctx.stroke();
       const cap=(c.item.author||'冬夜来信').trim().slice(0,14);
-      ctx.fillStyle='#5a422c';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.fillText(cap,0,ch/2-cw*.13);
+      ctx.fillStyle='#ffe7ae';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.fillText(cap,0,ch/2-cw*.13);
     } else {
       const cw=w*(i===0?.14:.122)*pr*multi,ch=cw*1.28;
       drawWishString(ctx,cw,ch,pr);
-      ctx.shadowColor='rgba(255,211,124,.5)';ctx.shadowBlur=cw*.22;
-      ctx.fillStyle='#fff8e6';ctx.fillRect(-cw/2,-ch/2,cw,ch);
+      ctx.shadowColor='rgba(255,211,124,.45)';ctx.shadowBlur=cw*.22;
+      drawWishCardPaper(ctx,cw,ch,pr);
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
-      ctx.strokeStyle='rgba(120,85,42,.45)';ctx.lineWidth=Math.max(.8,1.2*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
-      ctx.strokeStyle='rgba(176,139,74,.35)';ctx.lineWidth=Math.max(.5,.8*pr);ctx.strokeRect(-cw/2+cw*.06,-ch/2+cw*.06,cw*.88,ch-cw*.12);
       const pad=cw*.16,text=(c.item.message||'愿你被星光温柔以待').trim(),fs=Math.max(7,Math.round(cw*.155));
-      ctx.font=`${fs}px "Bradley Hand","Snell Roundhand","Kaiti SC",cursive`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#533c26';
+      ctx.font=`${fs}px "Bradley Hand","Snell Roundhand","Kaiti SC",cursive`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff2cf';
       const lines=wrapWishLines(ctx,text,cw-pad*2,2),lh=fs*1.38,startY=ch*.015-(lines.length-1)*lh*.5;
       lines.forEach((line,j)=>ctx.fillText(line,0,startY+j*lh));
       const author=(c.item.author||'冬夜来信').trim().slice(0,14);
-      ctx.fillStyle='#9e7d4c';ctx.font=`${Math.max(4,Math.round(cw*.105))}px Georgia,"Songti SC",serif`;ctx.fillText('— '+author+' —',0,ch*.365);
-      ctx.fillStyle='#c19a54';ctx.font=`${Math.max(6,Math.round(cw*.15))}px Georgia,serif`;ctx.fillText('✦',0,-ch*.385);
+      ctx.fillStyle='#dcbc7f';ctx.font=`${Math.max(4,Math.round(cw*.105))}px Georgia,"Songti SC",serif`;ctx.fillText('— '+author+' —',0,ch*.365);
+      ctx.fillStyle='#ffdf94';ctx.font=`${Math.max(6,Math.round(cw*.15))}px Georgia,serif`;ctx.fillText('✦',0,-ch*.385);
     }
     ctx.restore();
   }
