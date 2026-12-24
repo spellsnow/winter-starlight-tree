@@ -107,3 +107,30 @@
 /* very subtle GPU-only breathing of the ice field (cheap) */
 .ground-field{animation:groundBreath 10s ease-in-out infinite alternate;transform-origin:50% 62%}
 @keyframes groundBreath{0%{transform:scale(.997);filter:brightness(.97)}100%{transform:scale(1.006);filter:brightness(1.05)}}
+
+
+/* ================= Wish lightbox (large readable card) ================= */
+.wish-lightbox{width:min(100%,560px);padding:34px 32px 22px;text-align:center;color:#4b331e;background:radial-gradient(ellipse at 50% 0%,#fffbf1 0%,#f6e9ca 58%,#e4cb97 100%);border:1px solid #d9c18e;box-shadow:0 30px 90px #000d,0 0 85px #ffd78326,inset 0 0 46px #c49c561c}
+.wish-lightbox .feature-kicker{color:#9c7c49;letter-spacing:.28em;margin-bottom:7px}
+.wish-lightbox-title{font-family:"Cormorant Garamond","Songti SC",serif;font-weight:500;font-size:clamp(27px,4vw,35px);line-height:1.15;letter-spacing:.03em;margin:0 0 16px;color:#5a351f}
+.wish-lightbox .feature-close{color:#66462a;background:#fff6e2cc;border-color:#b28b4f88}
+.wish-lightbox-photo{display:flex;align-items:center;justify-content:center;max-height:43vh;width:100%;margin:0 auto 16px;border-radius:14px;overflow:hidden;border:1px solid rgba(120,90,44,.28);background:radial-gradient(circle at 50% 35%,#3f4b7c,#11152f 80%);box-shadow:0 12px 28px #4b321b38}
+.wish-lightbox-photo[hidden]{display:none!important}
+.wish-lightbox-photo img{display:block;width:auto;height:auto;max-width:100%;max-height:43vh;object-fit:contain;margin:auto}
+.wish-lightbox-message{font-family:"Cormorant Garamond","Songti SC","Kaiti SC",serif;font-size:clamp(17px,2.6vw,22px);line-height:1.72;letter-spacing:.02em;color:#4b331e;margin:0 auto 14px;max-width:450px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.wish-lightbox-message:empty{display:none}
+.wish-lightbox-message a{color:#8d5b20;text-decoration:underline;text-decoration-color:#b3874a99;text-underline-offset:3px;word-break:break-all}
+.wish-lightbox-meta{font-family:"Cinzel","Songti SC",serif;font-size:9.5px;letter-spacing:.2em;line-height:1.8;color:#9b7b47;border-top:1px solid rgba(160,124,63,.24);padding-top:11px;margin-top:5px}
+.wish-lightbox-actions{display:flex;justify-content:center;margin-top:16px}
+.wish-lightbox-actions .btn{font-family:"Cormorant Garamond","Songti SC",serif;font-size:15px;letter-spacing:.05em}
+.nebula-wish{cursor:pointer}
+.nebula-wish:hover,.nebula-wish:focus-visible{box-shadow:0 12px 30px #000c,0 0 26px rgba(255,220,145,.45),inset 0 1px 0 #fff;filter:brightness(1.035)}
+.nebula-wish:focus-visible{outline:2px solid #ffe2a0;outline-offset:3px}
+@media (max-width:520px){
+ .wish-lightbox{padding:28px 18px 18px;border-radius:22px}
+ .wish-lightbox-title{margin-bottom:12px}
+ .wish-lightbox-photo{max-height:39vh;margin-bottom:13px;border-radius:11px}
+ .wish-lightbox-photo img{max-height:39vh}
+ .wish-lightbox-message{font-size:17px;line-height:1.68;margin-bottom:11px}
+ .wish-lightbox-actions{margin-top:12px}
+}

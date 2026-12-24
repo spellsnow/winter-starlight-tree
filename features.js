@@ -83,21 +83,53 @@
   }
   const fortuneAccept=$('#fortuneAccept');if(fortuneAccept)fortuneAccept.onclick=()=>{closeFeature('fortuneModal');msg().textContent='收下这句冬夜祝福，愿它一路生花。'};
 
-  // non-drag tap on a projected gift -> fortune
+  /* ---------------- Wish lightbox: tap any tree/nebula wish card ---------------- */
+  const wishLightbox=$('#wishLightbox'),wishLightboxAuthor=$('#wishLightboxAuthor'),wishLightboxPhoto=$('#wishLightboxPhoto'),wishLightboxImg=$('#wishLightboxImg'),wishLightboxMessage=$('#wishLightboxMessage'),wishLightboxMeta=$('#wishLightboxMeta');
+  if(wishLightboxImg)wishLightboxImg.addEventListener('error',()=>{if(wishLightboxPhoto)wishLightboxPhoto.hidden=true});
+  function openWishLightbox(item){
+    if(!item||!wishLightbox)return;
+    const author=(item.author||'冬夜来信').trim()||'冬夜来信',text=(item.message||'愿你被星光温柔以待').trim();
+    if(wishLightboxAuthor)wishLightboxAuthor.textContent=author;
+    if(wishLightboxMessage){
+      wishLightboxMessage.textContent='';
+      if(/^https?:\/\/\S+$/i.test(text)){const a=document.createElement('a');a.href=text;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;wishLightboxMessage.append(a)}
+      else wishLightboxMessage.textContent=text;
+    }
+    if(wishLightboxPhoto&&wishLightboxImg){
+      if(item.photo){wishLightboxPhoto.hidden=false;wishLightboxImg.alt=author+'的星愿照片';wishLightboxImg.src=(typeof wishImageSrc==='function'?wishImageSrc(item.photo):item.photo)}
+      else{wishLightboxPhoto.hidden=true;wishLightboxImg.removeAttribute('src')}
+    }
+    if(wishLightboxMeta){let date='';try{const d=new Date(item.createdAt);if(!isNaN(d))date=d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})}catch(e){}wishLightboxMeta.textContent=(date?'许愿于 '+date+' · ':'')+'北极邮局 · 树下的星光'}
+    openFeature('wishLightbox');
+  }
+  window.openWishLightbox=openWishLightbox;
+
+  // non-drag tap on a projected gift / tree wish card
   let press=null,moved=false;
   const stageEl=$('#stage'),treeCanvasEl=$('#particleTree');
   if(stageEl){
     stageEl.addEventListener('selectstart',e=>e.preventDefault());
     stageEl.addEventListener('dragstart',e=>e.preventDefault());
-    stageEl.addEventListener('pointerdown',e=>{if(e.target.closest('#star')){press=null;return}press={x:e.clientX,y:e.clientY};moved=false});
+    stageEl.addEventListener('pointerdown',e=>{if(e.target.closest('#star,#nebulaWishes')){press=null;return}press={x:e.clientX,y:e.clientY};moved=false});
+    stageEl.addEventListener('pointermove',e=>{
+      if((window.treeState&&window.treeState.dragging)||e.target.closest('#star,#nebulaWishes'))return;
+      const wh=window.treeState&&window.treeState.wishHits;
+      if(!wh||!wh.length){if(stageEl.style.cursor==='pointer')stageEl.style.cursor='';return}
+      const rect=treeCanvasEl.getBoundingClientRect();if(!rect.width)return;
+      const x=(e.clientX-rect.left)*(window.treeState.w/rect.width),y=(e.clientY-rect.top)*(window.treeState.h/rect.height);
+      let over=false;for(let i=wh.length-1;i>=0;i--){const h=wh[i],dx=(x-h.x)/h.rx,dy=(y-h.y)/h.ry;if(dx*dx+dy*dy<=1){over=true;break}}
+      stageEl.style.cursor=over?'pointer':'';
+    });
     stageEl.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)moved=true});
     stageEl.addEventListener('pointercancel',()=>{press=null});
     stageEl.addEventListener('pointerup',e=>{
       const p=press;press=null;
-      if(!p||moved||e.target.closest('#star'))return;
-      const hits=window.treeState&&window.treeState.giftHits;if(!hits||!hits.length)return;
+      if(!p||moved||e.target.closest('#star')||e.target.closest('#nebulaWishes'))return;
       const rect=treeCanvasEl.getBoundingClientRect();if(!rect.width)return;
       const x=(e.clientX-rect.left)*(window.treeState.w/rect.width),y=(e.clientY-rect.top)*(window.treeState.h/rect.height);
+      const wh=window.treeState&&window.treeState.wishHits;
+      if(wh&&wh.length){for(let i=wh.length-1;i>=0;i--){const h=wh[i],dx=(x-h.x)/h.rx,dy=(y-h.y)/h.ry;if(dx*dx+dy*dy<=1){openWishLightbox(h.item);return}}}
+      const hits=window.treeState&&window.treeState.giftHits;if(!hits||!hits.length)return;
       if(hits.some(h=>Math.hypot(x-h.x,y-h.y)<=h.r))drawFortune();
     });
   }
