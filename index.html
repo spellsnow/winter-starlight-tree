@@ -331,6 +331,9 @@ input,textarea,.letter-copy,.letter-sheet,.reply-card p,.fortune-sheet p,.custom
  .ground-field{height:calc(100% + 48px)!important}
  .hint{display:none!important}
  .message{min-height:18px;margin:46px 0 0;font-size:12px;line-height:1.4;max-width:340px;text-shadow:0 2px 10px #02030a,0 0 18px #000d}
+ body.has-nl-badge main{padding-bottom:max(78px,env(safe-area-inset-bottom))}
+ body.has-nl-badge .tree{width:min(90vw,calc(46dvh - 8px),380px)}
+ body.has-nl-badge .message{margin-top:clamp(8px,calc(100dvh - 750px),46px)}
  .controls{gap:6px;margin-top:auto!important;padding-top:8px}
  .controls .btn{padding:8px 11px;font-size:12px}
  .footer{display:none!important}
@@ -349,19 +352,14 @@ input,textarea,.letter-copy,.letter-sheet,.reply-card p,.fortune-sheet p,.custom
 <canvas id="sky"></canvas><canvas id="snowfall"></canvas><div class="grain"></div>
 <section class="intro" id="intro">
  <div class="envelope-wrap">
-  <div class="intro-label">TWINKLING STARLIGHT <i>·</i> SPECIAL DELIVERY</div>
+  <div class="intro-label">冬夜星光 <i>·</i> 专属投递</div>
   <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="打开圣诞来信">
    <div class="env-shadow"></div>
-   <div class="env-letter">
-    <small>24 · XII · 2026</small>
-    <h3>Dear Friend</h3>
-    <p>愿这一年的温柔与星光，<br>都如期抵达你身边。</p>
-    <b>✦</b>
-   </div>
+
    <div class="env-pocket">
     <span class="env-mini-star">✦</span>
-    <span class="env-address">To · Dearest Friend</span>
-    <span class="env-postmark">NORTH POLE<br>24 · XII</span>
+    <span class="env-address">致 · 亲爱的朋友</span>
+    <span class="env-postmark">北极邮局<br>24 · XII</span>
    </div>
    <div class="env-flap"></div>
    <div class="env-fold f1"></div>
@@ -394,20 +392,20 @@ input,textarea,.letter-copy,.letter-sheet,.reply-card p,.fortune-sheet p,.custom
     <svg viewBox="-30 -30 60 60" aria-hidden="true"><path d="M0 -24 L4.6 -4.6 L24 0 L4.6 4.6 L0 24 L-4.6 4.6 L-24 0 L-4.6 -4.6 Z"/></svg>
    </div>
   </div>
-  <div class="intro-tip"><span class="tip-en">Tap the wax seal · Unfold your winter letter</span><span class="tip-zh">轻触火漆印章 · 开启冬夜星光来信</span></div>
+  <div class="intro-tip">轻触火漆印章 · 开启冬夜星光来信</div>
  </div>
 <div class="letter-view">
  <article class="letter-sheet" aria-label="冬夜星光来信">
   <span class="letter-mark" aria-hidden="true"><svg viewBox="-25 -25 50 50"><path d="M0 -21 L5.6 -5.6 L21 0 L5.6 5.6 L0 21 L-5.6 5.6 L-21 0 L-5.6 -5.6 Z"/></svg></span>
-  <span class="letter-postmark">NORTH<br>POLE<br><b>24 · XII</b><br>2026</span>
-  <div class="letter-head">ATELIER DE NOËL · MMXXVI</div>
+  <span class="letter-postmark">北极<br>邮局<br><b>24 · XII</b><br>2026</span>
+  <div class="letter-head">冬夜星光 · 二〇二六</div>
   <div class="letter-copy">
-   <p class="letter-salutation">Dear Dearest Friend,</p>
-   <p>This year flew softly by, leaving behind quiet moments of warmth.</p>
-   <p>May this glowing tree carry peace, gentle luck, and a sky full of starlight straight to your window tonight.</p>
-   <div class="letter-signoff"><p>— From the Winter Starlight</p><span>DECEMBER · 2026</span></div>
+   <p class="letter-salutation">亲爱的朋友：</p>
+   <p>这一年悄然走过，把许多安静的温暖留在了身后。</p>
+   <p>愿这棵发光的树，把平安、小小的好运，以及一整片星光，送到你今晚的窗前。</p>
+   <div class="letter-signoff"><p>— 来自冬夜星光</p><span>二〇二六年 · 十二月</span></div>
   </div>
-  <button class="letter-enter" id="letterEnter" type="button">Step Into the Starlight Tree</button>
+  <button class="letter-enter" id="letterEnter" type="button">走进星光圣诞树</button>
  </article>
 </div>
 
@@ -1003,7 +1001,7 @@ const words=['愿你今夜被温柔照亮。','愿所有等待，都有星光回
 document.querySelector('#wishBtn').onclick=()=>{openGuest(true);message.textContent='在树下写下你的星愿吧。'};
 document.querySelector('#shareBtn').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'冬夜星光 · 2026',text:'送你一棵可以互动的圣诞树 ✦',url:location.href});else{await navigator.clipboard.writeText(location.href);message.textContent='链接已复制，去朋友圈发给朋友吧。'}}catch(e){if(e.name!=='AbortError')message.textContent='请手动复制浏览器地址分享。'}};
 const introEl=document.querySelector('#intro');let introOpening=false;
-function openIntro(){if(introOpening)return;introOpening=true;introEl.classList.add('opening');setTimeout(()=>fire(),900);setTimeout(()=>introEl.classList.add('letter'),1320)}
+function openIntro(){if(introOpening)return;introOpening=true;introEl.classList.add('opening');setTimeout(()=>fire(),650);setTimeout(()=>introEl.classList.add('letter'),1050)}
 function enterStarlight(){if(!introEl.classList.contains('letter'))return;introEl.classList.add('out');setTimeout(()=>fire(),120);setTimeout(()=>fire(),500)}
 const envelopeEl=document.querySelector('#envelope');envelopeEl.onclick=openIntro;envelopeEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openIntro();}});
 document.querySelector('#letterEnter').onclick=enterStarlight;

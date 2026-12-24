@@ -2,6 +2,14 @@
    personalised letters, and the starlight sleigh. */
 (function(){
   const $ = s => document.querySelector(s);
+  /* Netlify injects a fixed 'Powered by' iframe in production; reserve room for it on phones. */
+  (function watchNetlifyBadge(){
+    const mark=()=>{if(document.getElementById('nl-badge-frame')&&!document.body.classList.contains('has-nl-badge')){document.body.classList.add('has-nl-badge');requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))}};
+    mark();
+    try{new MutationObserver(mark).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+    window.addEventListener('load',mark);
+    [600,1600,3200,6000].forEach(ms=>setTimeout(mark,ms));
+  })();
   const msg = () => $('#message');
   const allModals = () => [...document.querySelectorAll('.feature-modal.open')];
   function openFeature(id){
@@ -121,12 +129,12 @@
     if(!customData.to&&!customData.wish&&!customData.from&&customData.wax==='rose')return;
     const sal=document.querySelector('.letter-salutation');
     const ps=[...document.querySelectorAll('.letter-copy > p')];
-    if(customData.to&&sal)sal.textContent='Dear '+customData.to+',';
+    if(customData.to&&sal)sal.textContent='亲爱的'+customData.to+'：';
     if(customData.wish&&ps[1]){ps[1].textContent=customData.wish;if(ps[2])ps[2].style.display='none'}
-    if(customData.from){const sg=document.querySelector('.letter-signoff p');if(sg)sg.textContent='— From '+customData.from}
+    if(customData.from){const sg=document.querySelector('.letter-signoff p');if(sg)sg.textContent='— 来自'+customData.from}
     applyWax(customData.wax);
     if(customData.to||customData.wish||customData.from){
-      const eb=document.querySelector('.editorial-hero .eyebrow');if(eb)eb.textContent='A CUSTOM STARLIGHT LETTER · 2026';
+      const eb=document.querySelector('.editorial-hero .eyebrow');if(eb)eb.textContent='专属星光来信 · 2026';
       if(customData.to)document.title='致 '+customData.to+' · 冬夜星光来信';
     }
   }
