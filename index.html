@@ -41,6 +41,21 @@ main{position:relative;z-index:3;min-height:100vh;width:min(100%,900px);margin:a
 .guest-card .btn{color:#5a351f;border-color:#b58b4f99;background:#fff9e84d}
 .guest-card .btn:hover{background:#fff9e8b3}
 .guest-card .btn.primary{border:0;background:linear-gradient(135deg,#d97769,#923d49);color:#ffe6b4;box-shadow:0 8px 22px #5c263655}
+
+/* Reference-inspired: deep night sky, golden eight-point North Star, gilded tree */
+html,body{background:#01030a}
+body{background:radial-gradient(ellipse at 50% 20%,#0b1a39 0%,#030915 27%,#01030a 58%,#000 100%)}
+.panel{background:radial-gradient(ellipse at 50% 44%,rgba(16,32,75,.30) 0%,rgba(4,8,20,.10) 48%,transparent 76%);border-color:transparent;box-shadow:none;backdrop-filter:none}
+.panel:before{background:radial-gradient(circle at 50% 40%,#ffcf5a13,transparent 44%)}
+.star{width:124px;height:124px;top:-16px;font-size:0;line-height:0;color:transparent;text-shadow:none;filter:drop-shadow(0 0 7px #fff2aa) drop-shadow(0 0 22px #ffd05c) drop-shadow(0 0 56px #ffae2faa);animation:starFloat 4s ease-in-out infinite;transition:filter .4s,transform .4s}
+.star svg{display:block;width:100%;height:100%;overflow:visible;position:relative;z-index:1}
+.star:before{content:"";position:absolute;left:50%;top:50%;width:210px;height:210px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffe8a070 0%,#ffd05d42 22%,#ffb93b1c 46%,transparent 68%);filter:blur(5px);pointer-events:none;z-index:0}
+@keyframes starFloat{50%{transform:translateX(-50%) scale(1.055)}}
+.star:hover{transform:translateX(-50%) scale(1.13) rotate(8deg)}
+.star.blue{filter:hue-rotate(155deg) saturate(.9) brightness(1.15) drop-shadow(0 0 28px #9ee6ff)}
+.bulb{background:radial-gradient(circle at 36% 30%,#fffce8 0 9%,#ffd872 35%,#b98123 60%,transparent 72%);box-shadow:0 0 14px #ffd57aaa,0 0 36px #ffbe4566}
+.bulb:nth-child(2n),.bulb:nth-child(3n){background:radial-gradient(circle at 36% 30%,#fffce8 0 9%,#ffd872 35%,#b98123 60%,transparent 72%);color:#ffd57a}
+.gifts{position:absolute;left:50%;bottom:-3px;width:min(96%,360px);height:auto;transform:translateX(-50%);z-index:5;pointer-events:none;overflow:visible;filter:drop-shadow(0 12px 9px #000a)}
 </style>
 </head>
 <body>
@@ -48,7 +63,14 @@ main{position:relative;z-index:3;min-height:100vh;width:min(100%,900px);margin:a
 <section class="intro" id="intro"><div class="envelope-wrap"><div class="envelope" id="envelope"><div class="paper"></div><div class="flap"></div><div class="seal">✦</div></div><div class="intro-label">TWINKLING STARLIGHT · SPECIAL DELIVERY</div><div class="intro-tip">轻触火漆印章 · 开启冬夜星光来信</div></div></section>
 <main>
  <div class="eyebrow">ATELIER DE NOËL · MMXXVI</div><div class="date">24 · XII · 2026</div><h1>Merry Christmas.</h1><p class="lead">把这一年的温柔与星光，折进这棵圣诞树里送给你。</p><div class="count"><i class="pulse"></i><span id="count">1</span> 束星光实时在线</div>
-  <section class="panel"><div class="stage" id="stage"><div class="moon"></div><div class="tree" id="tree" aria-label="互动圣诞树"><canvas class="particle-tree" id="particleTree"></canvas><div class="star" id="star">★</div><div class="lights"><i class="bulb" style="left:41%;top:31%"></i><i class="bulb" style="left:62%;top:37%"></i><i class="bulb" style="left:35%;top:42%"></i><i class="bulb" style="left:68%;top:48%"></i><i class="bulb" style="left:30%;top:54%"></i><i class="bulb" style="left:73%;top:61%"></i><i class="bulb" style="left:24%;top:67%"></i><i class="bulb" style="left:79%;top:73%"></i><i class="bulb" style="left:19%;top:79%"></i><i class="bulb" style="left:82%;top:82%"></i></div></div></div><div class="hint">拖拽旋转粒子树 · 点击树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福</div><div class="message" id="message">愿你今夜被温柔照亮。</div><div class="controls"><button class="btn primary" id="wishBtn">挂一颗星愿</button><button class="btn" id="snowBtn">落一场雪</button><button class="btn" id="fireBtn">散成星云</button><button class="btn" id="shareBtn">分享给朋友</button></div></section>
+  <section class="panel"><div class="stage" id="stage"><div class="tree" id="tree" aria-label="互动圣诞树"><canvas class="particle-tree" id="particleTree"></canvas><div class="star" id="star" role="button" aria-label="点击切换树顶星颜色"><svg viewBox="-55 -55 110 110" aria-hidden="true"><defs><radialGradient id="starFill" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fffef2"/><stop offset=".34" stop-color="#fff1a5"/><stop offset=".7" stop-color="#ffd34d"/><stop offset="1" stop-color="#ffb421"/></radialGradient></defs><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="url(#starFill)" stroke="#fff4c6" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="#fffbe8" opacity=".82" transform="rotate(22.5) scale(.54)"/></svg></div><div class="lights"><i class="bulb" style="left:41%;top:31%"></i><i class="bulb" style="left:62%;top:37%"></i><i class="bulb" style="left:35%;top:42%"></i><i class="bulb" style="left:68%;top:48%"></i><i class="bulb" style="left:30%;top:54%"></i><i class="bulb" style="left:73%;top:61%"></i><i class="bulb" style="left:24%;top:67%"></i><i class="bulb" style="left:79%;top:73%"></i><i class="bulb" style="left:19%;top:79%"></i><i class="bulb" style="left:82%;top:82%"></i></div></div><svg class="gifts" viewBox="0 0 360 130" aria-hidden="true"><defs>
+<linearGradient id="giftBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a84ea"/><stop offset="1" stop-color="#103273"/></linearGradient>
+<linearGradient id="giftGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5cd65"/><stop offset="1" stop-color="#9d6a13"/></linearGradient>
+<linearGradient id="giftPurple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7866d0"/><stop offset="1" stop-color="#2d1e6e"/></linearGradient>
+<linearGradient id="giftRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#df4a43"/><stop offset="1" stop-color="#80141e"/></linearGradient>
+<linearGradient id="giftGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35ad61"/><stop offset="1" stop-color="#0c4c2c"/></linearGradient>
+<filter id="giftShadow"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".55"/></filter>
+</defs><g filter="url(#giftShadow)"><g transform="translate(28 68)"><rect x="0" y="14" width="78" height="50" rx="3" fill="url(#giftBlue)"/><rect x="-4" y="0" width="86" height="17" rx="3" fill="url(#giftBlue)" stroke="#ffffff33" stroke-width="1"/><rect x="34.5" y="1" width="9" height="50" fill="#7e9bf1" opacity=".93"/><rect x="-4" y="21" width="86" height="8" fill="#7e9bf1" opacity=".55"/><path d="M39.0 8 C23.0 -8 14.0 12 39.0 8 C55.0 -8 64.0 12 39.0 8" fill="none" stroke="#d6dcf2" stroke-width="4.5" stroke-linecap="round"/><circle cx="39.0" cy="8" r="3.4" fill="#d6dcf2"/></g><g transform="translate(100 43)"><rect x="0" y="16" width="72" height="74" rx="3" fill="url(#giftPurple)"/><rect x="-4" y="0" width="80" height="19" rx="3" fill="url(#giftPurple)" stroke="#ffffff33" stroke-width="1"/><rect x="31.5" y="1" width="9" height="74" fill="#907cf0" opacity=".93"/><rect x="-4" y="23" width="80" height="8" fill="#907cf0" opacity=".55"/><path d="M36.0 8 C20.0 -8 11.0 12 36.0 8 C52.0 -8 61.0 12 36.0 8" fill="none" stroke="#e1c8ff" stroke-width="4.5" stroke-linecap="round"/><circle cx="36.0" cy="8" r="3.4" fill="#e1c8ff"/></g><g transform="translate(207 68)"><rect x="0" y="13" width="76" height="51" rx="3" fill="url(#giftGreen)"/><rect x="-4" y="0" width="84" height="16" rx="3" fill="url(#giftGreen)" stroke="#ffffff33" stroke-width="1"/><rect x="33.5" y="1" width="9" height="51" fill="#4cbc73" opacity=".93"/><rect x="-4" y="20" width="84" height="8" fill="#4cbc73" opacity=".55"/><path d="M38.0 8 C22.0 -8 13.0 12 38.0 8 C54.0 -8 63.0 12 38.0 8" fill="none" stroke="#ebd07d" stroke-width="4.5" stroke-linecap="round"/><circle cx="38.0" cy="8" r="3.4" fill="#ebd07d"/></g><g transform="translate(10 80)"><rect x="0" y="13" width="77" height="38" rx="3" fill="url(#giftGold)"/><rect x="-4" y="0" width="85" height="16" rx="3" fill="url(#giftGold)" stroke="#ffffff33" stroke-width="1"/><rect x="34.0" y="1" width="9" height="38" fill="#ffdd79" opacity=".93"/><rect x="-4" y="20" width="85" height="8" fill="#ffdd79" opacity=".55"/><path d="M38.5 8 C22.5 -8 13.5 12 38.5 8 C54.5 -8 63.5 12 38.5 8" fill="none" stroke="#a63331" stroke-width="4.5" stroke-linecap="round"/><circle cx="38.5" cy="8" r="3.4" fill="#a63331"/></g><g transform="translate(122 75)"><rect x="0" y="14" width="94" height="44" rx="3" fill="url(#giftRed)"/><rect x="-4" y="0" width="102" height="17" rx="3" fill="url(#giftRed)" stroke="#ffffff33" stroke-width="1"/><rect x="42.5" y="1" width="9" height="44" fill="#f25a51" opacity=".93"/><rect x="-4" y="21" width="102" height="8" fill="#f25a51" opacity=".55"/><path d="M47.0 8 C31.0 -8 22.0 12 47.0 8 C63.0 -8 72.0 12 47.0 8" fill="none" stroke="#f0d37a" stroke-width="4.5" stroke-linecap="round"/><circle cx="47.0" cy="8" r="3.4" fill="#f0d37a"/></g></g></svg></div><div class="hint">拖拽旋转粒子树 · 点击树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福</div><div class="message" id="message">愿你今夜被温柔照亮。</div><div class="controls"><button class="btn primary" id="wishBtn">挂一颗星愿</button><button class="btn" id="snowBtn">落一场雪</button><button class="btn" id="fireBtn">散成星云</button><button class="btn" id="shareBtn">分享给朋友</button></div></section>
   <section class="guest-card" id="guestCard"><h2>北极邮局 · 挂一颗星愿</h2><p>写下你的祝福，也可以附上一张照片。提交后会留在树下，分享给朋友也能看到。扫码邀请朋友，一起挂上星愿。</p><div class="guest-form"><input id="guestAuthor" maxlength="40" placeholder="署名（选填）"><textarea id="guestMessage" maxlength="240" placeholder="写下你的圣诞星愿……"></textarea><div class="photo-pick"><label class="file-label" for="guestPhoto">✧ 选择一张照片</label><span id="fileName">未选择图片 · 最大 4MB</span><input type="file" id="guestPhoto" accept="image/jpeg,image/png,image/webp"><img class="preview" id="photoPreview" alt="照片预览"></div><div class="controls" style="justify-content:flex-start"><button class="btn primary" id="guestSubmit">挂上圣诞树</button><button class="btn" id="qrOpen">展示扫码二维码</button></div></div><div class="guest-list" id="guestList"></div></section>
    <div class="footer">NORTH POLE · STARLIGHT LETTER · 2026</div>
 </main>
@@ -115,40 +137,50 @@ function treeGlow(rgb){
   g.fillStyle=grad;g.fillRect(0,0,64,64);
   return c;
 }
-treeState.sprites={pine:treeGlow('72,187,134'),teal:treeGlow('93,224,180'),gold:treeGlow('255,210,122'),ice:treeGlow('157,230,255'),rose:treeGlow('255,134,153'),white:treeGlow('255,246,220')};
+function treeBall(hi,mid,lo){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const grad=g.createRadialGradient(21,19,1,33,34,34);
+  grad.addColorStop(0,'#fffef4');grad.addColorStop(.16,hi);grad.addColorStop(.55,mid);grad.addColorStop(1,lo);
+  g.fillStyle=grad;g.beginPath();g.arc(32,32,29,0,6.283);g.fill();
+  g.globalAlpha=.45;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(32,32,23,3.3,4.8);g.stroke();
+  return c;
+}
+treeState.sprites={pine:treeGlow('67,84,225'),teal:treeGlow('142,104,255'),gold:treeGlow('255,204,96'),ice:treeGlow('133,198,255'),rose:treeGlow('255,94,108'),white:treeGlow('255,245,218')};
+treeState.balls={gold:treeBall('#fff2b8','#ffca48','#7e4a0d'),rose:treeBall('#ffe2dc','#ff7379','#762b39'),ice:treeBall('#e8fcff','#8bd4ff','#285a84')};
 function buildTreeParticles(){
-  const w=treeState.w,h=treeState.h,cx=w*.5,top=h*.132,treeH=h*.742,baseR=w*.395,particles=[];
-  const n=innerWidth<620?1500:2500;
-  const add=(x,y,z,color,size,alpha,type='needle',alt='')=>particles.push({x,y,z,gx:(Math.random()-.5)*w*1.35,gy:(Math.random()-.5)*h*.64,gz:(Math.random()-.5)*w*1.05,color,alt,size,alpha,type,phase:Math.random()*6.28,speed:.75+Math.random()*1.8,delay:Math.random()});
+  const w=treeState.w,h=treeState.h,cx=w*.5,top=h*.132,treeH=h*.742,baseR=w*.395,particles=[],ribbons=[];
+  const n=innerWidth<620?1650:2700;
+  const add=(x,y,z,color,size,alpha,type='needle',alt='',shape='glow',ribbon=-1)=>{const p={x,y,z,gx:(Math.random()-.5)*w*1.35,gy:(Math.random()-.5)*h*.64,gz:(Math.random()-.5)*w*1.05,color,alt,size,alpha,type,shape,ribbon,phase:Math.random()*6.28,speed:.75+Math.random()*1.8,delay:Math.random(),rot:Math.random()*6.28,rs:(Math.random()-.5)*.04};particles.push(p);return p;};
   const rnd=Math.random;
-  const choose=()=>{const q=rnd();return q<.46?['pine','teal']:q<.79?['teal','ice']:q<.9?['gold','gold']:q<.96?['white','white']:['ice','white']};
+  const choose=()=>{const q=rnd();if(q<.34)return['pine','ice','glow'];if(q<.54)return['teal','ice','glow'];if(q<.88)return['gold','gold',rnd()<.42?'foil':'glow'];if(q<.95)return['white','gold','glow'];return['ice','white','glow'];};
   for(let i=0;i<n;i++){
     const t=Math.pow(rnd(),.63),R=baseR*Math.pow(Math.max(t,.02),.88)+1.5;
     const a=rnd()*6.283+t*2.1,rr=R*(.24+.76*Math.sqrt(rnd()));
-    const [color,alt]=choose();
-    add(Math.cos(a)*rr,(top+t*treeH)-h*.5,Math.sin(a)*rr,color,1.3+rnd()*2.4,.35+rnd()*.5,'needle',alt);
+    const [color,alt,shape]=choose();
+    add(Math.cos(a)*rr,(top+t*treeH)-h*.5,Math.sin(a)*rr,color,shape==='foil'?2.2+rnd()*2.8:1.3+rnd()*2.4,.35+rnd()*.5,'needle',alt,shape);
   }
   const spiralN=Math.round(n*.34),arms=5;
   for(let i=0;i<spiralN;i++){
     const t=Math.pow(rnd(),.72),a=t*Math.PI*11.5+(i%arms)*6.283/arms+(rnd()-.5)*.55,R=(baseR*Math.pow(Math.max(t,.02),.88)+2)*(.84+rnd()*.17);
-    add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,i%4===0?'gold':'teal',1.5+rnd()*2.1,.5+rnd()*.4,'spiral',i%4===0?'gold':'ice');
+    const gold=i%3===0;
+    add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,gold?'gold':'teal',gold&&i%5===0?2.7+rnd()*2.4:1.5+rnd()*2.1,.5+rnd()*.4,'spiral',gold?'gold':'ice',gold&&i%5===0?'foil':'glow');
   }
-  for(let r=0;r<3;r++){
-    for(let i=0;i<205;i++){
-      const t=(i+.3)/205,a=t*Math.PI*8.6+r*2.094,R=(baseR*Math.pow(t,.88)+3)*1.01;
-      add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,r===1?'ice':'gold',2.2+rnd()*2.4,.58+rnd()*.3,'ribbon',r===1?'ice':'gold');
-    }
+  const mainRibbon=[];
+  for(let i=0;i<230;i++){
+    const t=(i+.3)/230,a=t*Math.PI*11.2,R=(baseR*Math.pow(t,.88)+3)*1.01;
+    mainRibbon.push(add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,'gold',2.2+rnd()*2.4,.58+rnd()*.3,'ribbon','gold','glow',0));
   }
-  for(let i=0;i<22;i++){
-    const t=.14+i/22*.77,a=i*2.399+.4,R=(baseR*Math.pow(t,.88)+2)*1.03;
-    const color=['gold','rose','ice'][i%3];
-    add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,color,10+rnd()*8,.95,'ornament','');
+  ribbons.push(mainRibbon);
+  for(let i=0;i<26;i++){
+    const t=.13+i/26*.8,a=i*2.399+.6,R=(baseR*Math.pow(t,.88)+2)*1.04;
+    const color=i%5===0?'rose':i%7===0?'ice':'gold';
+    add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,color,14+rnd()*10,.98,'ornament','');
   }
-  for(let i=0;i<160;i++){
+  for(let i=0;i<170;i++){
     const t=.04+rnd()*.92,a=rnd()*6.283,R=(baseR*Math.pow(t,.88)+4)*(1.05+rnd()*.3);
-    add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,rnd()<.5?'white':'gold',1.1+rnd()*2.1,.28+rnd()*.3,'dust','');
+    add(Math.cos(a)*R,(top+t*treeH)-h*.5,Math.sin(a)*R,rnd()<.68?'gold':'white',1.1+rnd()*2.1,.28+rnd()*.3,'dust','',rnd()<.2?'foil':'glow');
   }
-  treeState.particles=particles;
+  treeState.particles=particles;treeState.ribbons=ribbons;
 }
 function resizeTree(){
   const scale=Math.min(devicePixelRatio||1,innerWidth<620?1.5:2);
@@ -165,24 +197,58 @@ function drawTreeParticles(t){
   treeState.scatter+=(treeState.scatterTarget-treeState.scatter)*.042*dt;
   const w=treeState.w,h=treeState.h,cx=w*.5,cy=h*.5,cosA=Math.cos(treeState.angle),sinA=Math.sin(treeState.angle),cosT=Math.cos(treeState.tilt),sinT=Math.sin(treeState.tilt),focal=h*1.55,cool=star.classList.contains('blue');
   treeCtx.clearRect(0,0,w,h);
-  const halo=treeCtx.createRadialGradient(cx,cy+h*.08,0,cx,cy+h*.08,h*.61);
-  halo.addColorStop(0,'rgba(255,211,120,.10)');halo.addColorStop(.42,'rgba(74,176,142,.06)');halo.addColorStop(1,'rgba(0,0,0,0)');
+  const halo=treeCtx.createRadialGradient(cx,cy+h*.06,0,cx,cy+h*.06,h*.6);
+  halo.addColorStop(0,'rgba(45,53,170,.16)');halo.addColorStop(.42,'rgba(58,33,139,.08)');halo.addColorStop(1,'rgba(0,0,0,0)');
   treeCtx.fillStyle=halo;treeCtx.fillRect(0,0,w,h);
+  const groundFade=Math.max(0,1-treeState.scatter*1.35),groundY=cy+h*.374;
+  if(groundFade>.01){
+    treeCtx.save();treeCtx.globalCompositeOperation='lighter';treeCtx.globalAlpha=groundFade;treeCtx.translate(cx,groundY);treeCtx.scale(1,.32);
+    const pool=treeCtx.createRadialGradient(0,0,0,0,0,w*.5);
+    pool.addColorStop(0,'rgba(123,120,255,.28)');pool.addColorStop(.36,'rgba(74,67,198,.18)');pool.addColorStop(1,'rgba(18,18,68,0)');
+    treeCtx.fillStyle=pool;treeCtx.beginPath();treeCtx.arc(0,0,w*.5,0,6.283);treeCtx.fill();
+    for(let i=0;i<3;i++){
+      treeCtx.beginPath();treeCtx.arc(0,0,w*(.22+i*.09),0,6.283);
+      treeCtx.strokeStyle='rgba(255,214,132,'+(.22-i*.055)+')';treeCtx.lineWidth=1.3+i*.35;treeCtx.stroke();
+    }
+    treeCtx.restore();
+  }
   treeCtx.globalCompositeOperation='lighter';
   for(const p of treeState.particles){
     let sc=(treeState.scatter-p.delay*.22)/(1-p.delay*.22);sc=Math.max(0,Math.min(1,sc));sc=sc*sc*(3-2*sc);
     const bx=p.x+(p.gx-p.x)*sc,by=p.y+(p.gy-p.y)*sc,bz=p.z+(p.gz-p.z)*sc;
     const x1=bx*cosA-bz*sinA,z1=bx*sinA+bz*cosA,y1=by*cosT-z1*sinT,z2=by*sinT+z1*cosT,pr=focal/(focal+z2);
     const sx=cx+x1*pr,sy=cy+y1*pr,depth=Math.max(.35,Math.min(1,.45+.55*((pr-.7)/.6)));
-    const tw=.63+.37*Math.sin(t*.001*p.speed+p.phase);
+    const tw=.6+.4*Math.sin(t*.001*p.speed+p.phase);
     let key=p.color;if(cool&&p.alt)key=p.alt;
     const size=p.size*pr*(p.type==='ornament'?1+.1*Math.sin(t*.002+p.phase):1);
-    treeCtx.globalAlpha=Math.max(0,Math.min(1,p.alpha*tw*depth));
-    treeCtx.drawImage(treeState.sprites[key]||treeState.sprites.white,sx-size/2,sy-size/2,size,size);
+    const alpha=Math.max(0,Math.min(1,p.alpha*tw*depth));
+    p.px=sx;p.py=sy;
+    if(p.shape==='foil'){
+      const gs=size*2.3;treeCtx.globalAlpha=alpha*.24;treeCtx.drawImage(treeState.sprites[key]||treeState.sprites.gold,sx-gs/2,sy-gs/2,gs,gs);
+      treeCtx.globalAlpha=alpha;treeCtx.save();treeCtx.translate(sx,sy);treeCtx.rotate(p.rot+t*.00035);treeCtx.fillStyle='rgb(255,220,128)';treeCtx.fillRect(-size/2,-size/2,size,size);treeCtx.restore();
+    } else if(p.type==='ornament'){
+      const ball=treeState.balls[key]||treeState.balls.gold,gs=size*2.8;
+      treeCtx.globalAlpha=alpha*.38;treeCtx.drawImage(treeState.sprites[key]||treeState.sprites.gold,sx-gs/2,sy-gs/2,gs,gs);
+      treeCtx.globalAlpha=alpha;treeCtx.drawImage(ball,sx-size/2,sy-size/2,size,size);
+    } else {
+      treeCtx.globalAlpha=alpha;treeCtx.drawImage(treeState.sprites[key]||treeState.sprites.white,sx-size/2,sy-size/2,size,size);
+    }
+  }
+  if(treeState.ribbons&&treeState.scatter<.55){
+    const fade=Math.max(0,1-treeState.scatter*1.7);treeCtx.lineCap='round';treeCtx.lineJoin='round';
+    for(const ribbon of treeState.ribbons){
+      for(let pass=0;pass<2;pass++){
+        treeCtx.beginPath();
+        for(let i=0;i<ribbon.length;i++){const p=ribbon[i];if(i)treeCtx.lineTo(p.px,p.py);else treeCtx.moveTo(p.px,p.py);}
+        treeCtx.strokeStyle=pass?'rgba(255,220,132,.95)':'rgba(255,193,77,.7)';
+        treeCtx.lineWidth=pass?1.1:3.4;treeCtx.globalAlpha=fade*(pass?.55:.22);treeCtx.stroke();
+      }
+    }
   }
   treeCtx.globalAlpha=1;treeCtx.globalCompositeOperation='source-over';
   requestAnimationFrame(drawTreeParticles);
 }
+
 addEventListener('resize',resizeTree);resizeTree();requestAnimationFrame(drawTreeParticles);
 stage.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('#star')||e.target.closest('.bulb'))return;treeState.dragging=true;treeState.dragX=e.clientX;treeState.dragY=e.clientY;stage.style.cursor='grabbing';try{stage.setPointerCapture(e.pointerId)}catch{}});
 stage.addEventListener('pointermove',e=>{if(!treeState.dragging)return;treeState.angle+=(e.clientX-treeState.dragX)*.006;treeState.targetTilt=Math.max(-.22,Math.min(.36,treeState.targetTilt+(e.clientY-treeState.dragY)*.0025));treeState.dragX=e.clientX;treeState.dragY=e.clientY;});
