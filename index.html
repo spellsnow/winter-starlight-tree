@@ -103,6 +103,12 @@ body{background:radial-gradient(ellipse at 50% 20%,#0b1a39 0%,#030915 27%,#01030
 .intro.opening .envelope{transform:translateY(-3px)}
 .intro.opening{pointer-events:none}
 
+
+/* golden shimmering headline and seamless night-sky scene */
+h1{background:linear-gradient(105deg,#b77a20 0%,#ffe49a 14%,#fff8cc 26%,#e0ad42 40%,#fff1a8 52%,#c69027 66%,#ffe9a0 82%,#ffcf5e 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none!important;filter:drop-shadow(0 1px 0 #6a4615) drop-shadow(0 0 18px #ffbc3e55);animation:titleGold 6s linear infinite}
+@keyframes titleGold{to{background-position:260% 50%}}
+.panel{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
+.panel:before{display:none!important}
 </style>
 </head>
 <body>
@@ -159,14 +165,7 @@ body{background:radial-gradient(ellipse at 50% 20%,#0b1a39 0%,#030915 27%,#01030
 </section>
 <main>
  <div class="eyebrow">ATELIER DE NOËL · MMXXVI</div><div class="date">24 · XII · 2026</div><h1>Merry Christmas.</h1><p class="lead">把这一年的温柔与星光，折进这棵圣诞树里送给你。</p><div class="count"><i class="pulse"></i><span id="count">1</span> 束星光实时在线</div>
-  <section class="panel"><div class="stage" id="stage"><div class="tree" id="tree" aria-label="互动圣诞树"><canvas class="particle-tree" id="particleTree"></canvas><div class="star" id="star" role="button" aria-label="点击切换树顶星颜色"><svg viewBox="-55 -55 110 110" aria-hidden="true"><defs><radialGradient id="starFill" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fffef2"/><stop offset=".34" stop-color="#fff1a5"/><stop offset=".7" stop-color="#ffd34d"/><stop offset="1" stop-color="#ffb421"/></radialGradient></defs><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="url(#starFill)" stroke="#fff4c6" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="#fffbe8" opacity=".82" transform="rotate(22.5) scale(.54)"/></svg></div><div class="lights"><i class="bulb" style="left:41%;top:31%"></i><i class="bulb" style="left:62%;top:37%"></i><i class="bulb" style="left:35%;top:42%"></i><i class="bulb" style="left:68%;top:48%"></i><i class="bulb" style="left:30%;top:54%"></i><i class="bulb" style="left:73%;top:61%"></i><i class="bulb" style="left:24%;top:67%"></i><i class="bulb" style="left:79%;top:73%"></i><i class="bulb" style="left:19%;top:79%"></i><i class="bulb" style="left:82%;top:82%"></i></div></div><svg class="gifts" viewBox="0 0 360 130" aria-hidden="true"><defs>
-<linearGradient id="giftBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a84ea"/><stop offset="1" stop-color="#103273"/></linearGradient>
-<linearGradient id="giftGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5cd65"/><stop offset="1" stop-color="#9d6a13"/></linearGradient>
-<linearGradient id="giftPurple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7866d0"/><stop offset="1" stop-color="#2d1e6e"/></linearGradient>
-<linearGradient id="giftRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#df4a43"/><stop offset="1" stop-color="#80141e"/></linearGradient>
-<linearGradient id="giftGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35ad61"/><stop offset="1" stop-color="#0c4c2c"/></linearGradient>
-<filter id="giftShadow"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".55"/></filter>
-</defs><g filter="url(#giftShadow)"><g transform="translate(28 68)"><rect x="0" y="14" width="78" height="50" rx="3" fill="url(#giftBlue)"/><rect x="-4" y="0" width="86" height="17" rx="3" fill="url(#giftBlue)" stroke="#ffffff33" stroke-width="1"/><rect x="34.5" y="1" width="9" height="50" fill="#7e9bf1" opacity=".93"/><rect x="-4" y="21" width="86" height="8" fill="#7e9bf1" opacity=".55"/><path d="M39.0 8 C23.0 -8 14.0 12 39.0 8 C55.0 -8 64.0 12 39.0 8" fill="none" stroke="#d6dcf2" stroke-width="4.5" stroke-linecap="round"/><circle cx="39.0" cy="8" r="3.4" fill="#d6dcf2"/></g><g transform="translate(100 43)"><rect x="0" y="16" width="72" height="74" rx="3" fill="url(#giftPurple)"/><rect x="-4" y="0" width="80" height="19" rx="3" fill="url(#giftPurple)" stroke="#ffffff33" stroke-width="1"/><rect x="31.5" y="1" width="9" height="74" fill="#907cf0" opacity=".93"/><rect x="-4" y="23" width="80" height="8" fill="#907cf0" opacity=".55"/><path d="M36.0 8 C20.0 -8 11.0 12 36.0 8 C52.0 -8 61.0 12 36.0 8" fill="none" stroke="#e1c8ff" stroke-width="4.5" stroke-linecap="round"/><circle cx="36.0" cy="8" r="3.4" fill="#e1c8ff"/></g><g transform="translate(207 68)"><rect x="0" y="13" width="76" height="51" rx="3" fill="url(#giftGreen)"/><rect x="-4" y="0" width="84" height="16" rx="3" fill="url(#giftGreen)" stroke="#ffffff33" stroke-width="1"/><rect x="33.5" y="1" width="9" height="51" fill="#4cbc73" opacity=".93"/><rect x="-4" y="20" width="84" height="8" fill="#4cbc73" opacity=".55"/><path d="M38.0 8 C22.0 -8 13.0 12 38.0 8 C54.0 -8 63.0 12 38.0 8" fill="none" stroke="#ebd07d" stroke-width="4.5" stroke-linecap="round"/><circle cx="38.0" cy="8" r="3.4" fill="#ebd07d"/></g><g transform="translate(10 80)"><rect x="0" y="13" width="77" height="38" rx="3" fill="url(#giftGold)"/><rect x="-4" y="0" width="85" height="16" rx="3" fill="url(#giftGold)" stroke="#ffffff33" stroke-width="1"/><rect x="34.0" y="1" width="9" height="38" fill="#ffdd79" opacity=".93"/><rect x="-4" y="20" width="85" height="8" fill="#ffdd79" opacity=".55"/><path d="M38.5 8 C22.5 -8 13.5 12 38.5 8 C54.5 -8 63.5 12 38.5 8" fill="none" stroke="#a63331" stroke-width="4.5" stroke-linecap="round"/><circle cx="38.5" cy="8" r="3.4" fill="#a63331"/></g><g transform="translate(122 75)"><rect x="0" y="14" width="94" height="44" rx="3" fill="url(#giftRed)"/><rect x="-4" y="0" width="102" height="17" rx="3" fill="url(#giftRed)" stroke="#ffffff33" stroke-width="1"/><rect x="42.5" y="1" width="9" height="44" fill="#f25a51" opacity=".93"/><rect x="-4" y="21" width="102" height="8" fill="#f25a51" opacity=".55"/><path d="M47.0 8 C31.0 -8 22.0 12 47.0 8 C63.0 -8 72.0 12 47.0 8" fill="none" stroke="#f0d37a" stroke-width="4.5" stroke-linecap="round"/><circle cx="47.0" cy="8" r="3.4" fill="#f0d37a"/></g></g></svg></div><div class="hint">拖拽旋转粒子树 · 点击树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福</div><div class="message" id="message">愿你今夜被温柔照亮。</div><div class="controls"><button class="btn primary" id="wishBtn">挂一颗星愿</button><button class="btn" id="snowBtn">落一场雪</button><button class="btn" id="fireBtn">散成星云</button><button class="btn" id="shareBtn">分享给朋友</button></div></section>
+  <section class="panel"><div class="stage" id="stage"><div class="tree" id="tree" aria-label="互动圣诞树"><canvas class="particle-tree" id="particleTree"></canvas><div class="star" id="star" role="button" aria-label="点击切换树顶星颜色"><svg viewBox="-55 -55 110 110" aria-hidden="true"><defs><radialGradient id="starFill" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fffef2"/><stop offset=".34" stop-color="#fff1a5"/><stop offset=".7" stop-color="#ffd34d"/><stop offset="1" stop-color="#ffb421"/></radialGradient></defs><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="url(#starFill)" stroke="#fff4c6" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -50 L4.2 -10.2 L26.9 -26.9 L10.2 -4.2 L50 0 L10.2 4.2 L26.9 26.9 L4.2 10.2 L0 50 L-4.2 10.2 L-26.9 26.9 L-10.2 4.2 L-50 0 L-10.2 -4.2 L-26.9 -26.9 L-4.2 -10.2 Z" fill="#fffbe8" opacity=".82" transform="rotate(22.5) scale(.54)"/></svg></div><div class="lights"><i class="bulb" style="left:41%;top:31%"></i><i class="bulb" style="left:62%;top:37%"></i><i class="bulb" style="left:35%;top:42%"></i><i class="bulb" style="left:68%;top:48%"></i><i class="bulb" style="left:30%;top:54%"></i><i class="bulb" style="left:73%;top:61%"></i><i class="bulb" style="left:24%;top:67%"></i><i class="bulb" style="left:79%;top:73%"></i><i class="bulb" style="left:19%;top:79%"></i><i class="bulb" style="left:82%;top:82%"></i></div></div></div><div class="hint">拖拽旋转粒子树 · 点击树顶星换色 · 双击夜空唤雪 · 点击灯光收下祝福</div><div class="message" id="message">愿你今夜被温柔照亮。</div><div class="controls"><button class="btn primary" id="wishBtn">挂一颗星愿</button><button class="btn" id="snowBtn">落一场雪</button><button class="btn" id="fireBtn">散成星云</button><button class="btn" id="shareBtn">分享给朋友</button></div></section>
   <section class="guest-card" id="guestCard"><h2>北极邮局 · 挂一颗星愿</h2><p>写下你的祝福，也可以附上一张照片。提交后会留在树下，分享给朋友也能看到。扫码邀请朋友，一起挂上星愿。</p><div class="guest-form"><input id="guestAuthor" maxlength="40" placeholder="署名（选填）"><textarea id="guestMessage" maxlength="240" placeholder="写下你的圣诞星愿……"></textarea><div class="photo-pick"><label class="file-label" for="guestPhoto">✧ 选择一张照片</label><span id="fileName">未选择图片 · 最大 4MB</span><input type="file" id="guestPhoto" accept="image/jpeg,image/png,image/webp"><img class="preview" id="photoPreview" alt="照片预览"></div><div class="controls" style="justify-content:flex-start"><button class="btn primary" id="guestSubmit">挂上圣诞树</button><button class="btn" id="qrOpen">展示扫码二维码</button></div></div><div class="guest-list" id="guestList"></div></section>
    <div class="footer">NORTH POLE · STARLIGHT LETTER · 2026</div>
 </main>
@@ -219,10 +218,10 @@ function drawSnow(t){
   snowCtx.globalAlpha=1;requestAnimationFrame(drawSnow);
 }
 addEventListener('resize',resizeSnow);resizeSnow();requestAnimationFrame(drawSnow);
-function snow(){for(let i=0;i<110;i++)snowflakes.push(makeSnowflake());message.textContent='雪落下来了，愿望也会慢慢抵达。'}
+function snow(){for(let i=0;i<110;i++)snowflakes.push(makeSnowflake());treeState.snowTarget=Math.min(1,(treeState.snowTarget||.22)+.26);message.textContent=treeState.snowTarget>=1?'雪越积越厚，圣诞树下的雪地已经铺满啦。':'雪落下来了，树下的新雪又厚了一点。'}
 
 function fire(x=W/2,y=H*.4){const colors=['255,217,128','183,239,255','232,136,145'];for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,v=Math.random()*3+1;bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:colors[i%3],life:1})}message.textContent='星光在夜空里开了一朵花。'}
-const treeCanvas=document.querySelector('#particleTree'),treeCtx=treeCanvas.getContext('2d'),treeState={w:0,h:0,angle:.2,tilt:.06,targetTilt:.06,scatter:0,scatterTarget:0,particles:[],sprites:{},last:0,dragging:false,dragX:0,dragY:0};
+const treeCanvas=document.querySelector('#particleTree'),treeCtx=treeCanvas.getContext('2d'),treeState={w:0,h:0,angle:.2,tilt:.06,targetTilt:.06,scatter:0,scatterTarget:0,particles:[],sprites:{},last:0,dragging:false,dragX:0,dragY:0,snow:.22,snowTarget:.22};
 function treeGlow(rgb){
   const c=document.createElement('canvas');c.width=c.height=64;
   const g=c.getContext('2d'),grad=g.createRadialGradient(32,32,0,32,32,32);
@@ -285,12 +284,94 @@ function resizeTree(){
   treeCtx.setTransform(scale,0,0,scale,0,0);
   buildTreeParticles();
 }
+const giftBoxes=[
+ {cx:64,by:426,w:66,h:48,d:20,front:['#3f73dd','#163582'],top:['#7aa5ee','#3968c5'],side:['#2a55a4','#132658'],ribbon:'#dfe4f2',bow:'#eef0f8'},
+ {cx:121,by:410,w:64,h:57,d:19,front:['#6d56c4','#322273'],top:['#9784e1','#5b45ad'],side:['#4c389b','#21124e'],ribbon:'#e3c9a0',bow:'#f0d8a8'},
+ {cx:249,by:425,w:66,h:47,d:20,front:['#2b8c4f','#0d4a2a'],top:['#53bd74','#2a7948'],side:['#1b663e','#0a301d'],ribbon:'#e9cd7b',bow:'#f1d68a'},
+ {cx:39,by:435,w:70,h:36,d:16,front:['#e2a73b','#956013'],top:['#ffdd83','#dca83e'],side:['#b57e23','#7d4e0d'],ribbon:'#9d3433',bow:'#a53737'},
+ {cx:171,by:436,w:88,h:39,d:19,front:['#d84038','#7e131c'],top:['#f86354','#b42b2a'],side:['#a52326','#5c0b12'],ribbon:'#f0cf76',bow:'#f3d67e'}
+];
+function drawSnowField(cx,groundY,level,t){
+  const w=treeState.w,h=treeState.h;
+  const sy=groundY+h*.068, rw=w*(.27+.14*level), rh=6+15*level;
+  treeCtx.save();treeCtx.globalCompositeOperation='source-over';
+  const cols=['rgba(248,252,255,'+(.72+.22*level)+')','rgba(203,229,255,'+(.46+.26*level)+')','rgba(125,155,238,0)'];
+  // main snow mound
+  treeCtx.save();treeCtx.translate(cx,sy);treeCtx.rotate(-.035);treeCtx.scale(1,rh/rw);
+  let g=treeCtx.createRadialGradient(0,0,0,0,0,rw);g.addColorStop(0,cols[0]);g.addColorStop(.44,cols[1]);g.addColorStop(1,cols[2]);treeCtx.fillStyle=g;treeCtx.beginPath();treeCtx.arc(0,0,rw,0,6.283);treeCtx.fill();treeCtx.restore();
+  // drifts left and right, growing with accumulation
+  for(const side of [-1,1]){
+    treeCtx.save();treeCtx.translate(cx+side*w*(.17+.05*level),sy+side*h*.008);treeCtx.scale(1,.23);let q=treeCtx.createRadialGradient(0,0,0,0,0,w*(.16+.05*level));q.addColorStop(0,'rgba(238,248,255,'+(.38+.34*level)+')');q.addColorStop(.43,'rgba(184,215,255,'+(.22+.24*level)+')');q.addColorStop(1,'rgba(110,145,235,0)');treeCtx.fillStyle=q;treeCtx.beginPath();treeCtx.arc(0,0,w*(.16+.05*level),0,6.283);treeCtx.fill();treeCtx.restore();
+  }
+  // warm glints caught in the snow
+  for(let i=0;i<28;i++){
+    const a=i*2.399,rad=(.18+.65*((i*37)%100)/100)*rw,px=cx+Math.cos(a)*rad,py=sy+Math.sin(a)*rad*.23;
+    const tw=.35+.65*Math.pow(Math.max(0,Math.sin(t*.0012+i*1.7)),5);
+    treeCtx.globalAlpha=(.25+.55*tw)*(.35+.65*level);treeCtx.fillStyle=i%4===0?'#ffe6ae':'#f4fbff';treeCtx.beginPath();treeCtx.arc(px,py,.8+i%3*.55+.6*level,0,6.283);treeCtx.fill();
+  }
+  treeCtx.globalAlpha=1;treeCtx.restore();
+}
+function drawGiftBox(g,level){
+  const x0=g.cx-g.w/2,y0=g.by-g.h,x1=g.cx+g.w/2,dx=g.d*.54,dy=g.d*.42;
+  const ctx=treeCtx;
+  ctx.save();ctx.globalAlpha=1;
+  // soft contact shadow on the snow
+  let sh=ctx.createRadialGradient(g.cx+dx*.25,g.by+g.d*.1,1,g.cx+dx*.25,g.by+g.d*.1,g.w*.63);
+  sh.addColorStop(0,'rgba(1,4,14,.6)');sh.addColorStop(1,'rgba(1,4,14,0)');
+  ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(g.cx+dx*.25,g.by+g.d*.1,g.w*.63,g.d*.65+5,0,0,6.283);ctx.fill();
+  // right side
+  let sg=ctx.createLinearGradient(x1,y0,x1+dx,g.by);sg.addColorStop(0,g.side[0]);sg.addColorStop(1,g.side[1]);
+  ctx.beginPath();ctx.moveTo(x1,y0);ctx.lineTo(x1+dx,y0-dy);ctx.lineTo(x1+dx,g.by-dy);ctx.lineTo(x1,g.by);ctx.closePath();ctx.fillStyle=sg;ctx.fill();
+  // top
+  let tg=ctx.createLinearGradient(x0,y0-dy,x1,y0);tg.addColorStop(0,g.top[0]);tg.addColorStop(1,g.top[1]);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+dx,y0-dy);ctx.lineTo(x1+dx,y0-dy);ctx.lineTo(x1,y0);ctx.closePath();ctx.fillStyle=tg;ctx.fill();
+  // snow cap on the lid
+  if(level>.14){
+    ctx.save();ctx.globalAlpha=Math.min(.86,.15+level*.7);
+    let snowGrad=ctx.createLinearGradient(x0,y0-dy,x1,y0);snowGrad.addColorStop(0,'rgba(251,253,255,.9)');snowGrad.addColorStop(1,'rgba(211,232,255,.7)');
+    ctx.fillStyle=snowGrad;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+dx,y0-dy);ctx.lineTo(x1+dx,y0-dy);ctx.lineTo(x1,y0);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+  // front
+  let fg=ctx.createLinearGradient(x0,y0,x0,g.by);fg.addColorStop(0,g.front[0]);fg.addColorStop(1,g.front[1]);
+  ctx.fillStyle=fg;ctx.fillRect(x0,y0,g.w,g.h);
+  // subtle side/front edge shadows
+  ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(x1-2,y0,2,g.h);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(x0,y0,1.5,g.h);
+  // ribbons
+  const rv=Math.max(5,g.w*.09),rh=Math.max(5,g.h*.12),my=y0+g.h*.39;
+  ctx.fillStyle=g.ribbon;ctx.globalAlpha=.94;
+  ctx.fillRect(g.cx-rv/2,y0,rv,g.h);
+  ctx.fillRect(x0,my,g.w,rh);
+  ctx.globalAlpha=.88;
+  ctx.beginPath();ctx.moveTo(g.cx-rv/2,y0);ctx.lineTo(g.cx-rv/2+dx,y0-dy);ctx.lineTo(g.cx+rv/2+dx,y0-dy);ctx.lineTo(g.cx+rv/2,y0);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x1,my);ctx.lineTo(x1+dx,my-dy);ctx.lineTo(x1+dx,my+rh*.8-dy);ctx.lineTo(x1,my+rh*.8);ctx.closePath();ctx.fill();
+  // shiny highlight strip on front ribbon
+  ctx.globalAlpha=.28;ctx.fillStyle='#fff';ctx.fillRect(g.cx-rv*.22,y0+1,rv*.25,g.h-2);
+  // bow loops
+  ctx.globalAlpha=.95;ctx.strokeStyle=g.bow;ctx.lineWidth=Math.max(3.2,g.w*.055);ctx.lineCap='round';
+  ctx.save();ctx.translate(g.cx+dx*.28,y0-dy*.56);
+  for(const s of [-1,1]){ctx.save();ctx.rotate(s*.52);ctx.beginPath();ctx.ellipse(s*g.w*.15,0,g.w*.16,g.h*.065,0,0,6.283);ctx.stroke();ctx.restore();}
+  ctx.fillStyle=g.bow;ctx.beginPath();ctx.arc(0,0,g.w*.052,0,6.283);ctx.fill();ctx.restore();
+  ctx.restore();
+}
+function drawGiftBoxes(level,t){
+  for(const g of giftBoxes) drawGiftBox(g,level,t);
+}
+function drawSnowFront(cx,groundY,level,t){
+  const w=treeState.w,h=treeState.h,sy=h-1,rw=w*(.33+.1*level),rh=9+12*level;
+  treeCtx.save();treeCtx.globalCompositeOperation='source-over';treeCtx.translate(cx,sy);treeCtx.scale(1,rh/rw);
+  let g=treeCtx.createRadialGradient(0,0,0,0,0,rw);g.addColorStop(0,'rgba(250,253,255,'+(.78+.2*level)+')');g.addColorStop(.55,'rgba(205,227,255,'+(.68+.18*level)+')');g.addColorStop(1,'rgba(170,194,244,0)');treeCtx.fillStyle=g;treeCtx.beginPath();treeCtx.arc(0,0,rw,0,6.283);treeCtx.fill();treeCtx.restore();
+  for(let i=0;i<16;i++){const px=cx+(i-7.5)/8*rw*.78,py=h-6-((i*13)%9),tw=.3+.7*Math.pow(Math.max(0,Math.sin(t*.0012+i*2.2)),5);treeCtx.globalAlpha=.35+.45*tw;treeCtx.fillStyle=i%3===0?'#ffe3a3':'#f8fcff';treeCtx.beginPath();treeCtx.arc(px,py,.8+(i%3)*.55,0,6.283);treeCtx.fill();}
+  treeCtx.globalAlpha=1;
+}
+
 function drawTreeParticles(t){
   if(!treeState.last)treeState.last=t;
   const dt=Math.min(2.5,(t-treeState.last)/16.667);treeState.last=t;
   if(!treeState.dragging)treeState.angle+=.00155*dt;
   treeState.tilt+=(treeState.targetTilt-treeState.tilt)*.075*dt;
-  treeState.scatter+=(treeState.scatterTarget-treeState.scatter)*.042*dt;
+  treeState.scatter+=(treeState.scatterTarget-treeState.scatter)*.042*dt;treeState.snow+=(treeState.snowTarget-treeState.snow)*.04*dt;
   const w=treeState.w,h=treeState.h,cx=w*.5,cy=h*.5,cosA=Math.cos(treeState.angle),sinA=Math.sin(treeState.angle),cosT=Math.cos(treeState.tilt),sinT=Math.sin(treeState.tilt),focal=h*1.55,cool=star.classList.contains('blue');
   treeCtx.clearRect(0,0,w,h);
   const halo=treeCtx.createRadialGradient(cx,cy+h*.06,0,cx,cy+h*.06,h*.6);
@@ -342,6 +423,10 @@ function drawTreeParticles(t){
     }
   }
   treeCtx.globalAlpha=1;treeCtx.globalCompositeOperation='source-over';
+  const snowLevel=Math.max(0,Math.min(1,treeState.snow));
+  drawSnowField(cx,groundY,snowLevel,t);
+  drawGiftBoxes(snowLevel,t);
+  drawSnowFront(cx,groundY,snowLevel,t);
   requestAnimationFrame(drawTreeParticles);
 }
 
