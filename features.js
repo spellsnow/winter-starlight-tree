@@ -103,6 +103,11 @@
     openFeature('wishLightbox');
   }
   window.openWishLightbox=openWishLightbox;
+  function wishHitAt(x,y){
+    const wh=window.treeState&&window.treeState.wishHits;if(!wh||!wh.length)return null;
+    for(let i=wh.length-1;i>=0;i--){const h=wh[i],dx=x-h.x,dy=y-h.y;let lx=dx,ly=dy;if(h.rot){const co=Math.cos(-h.rot),si=Math.sin(-h.rot);lx=dx*co-dy*si;ly=dx*si+dy*co}if((lx/h.rx)*(lx/h.rx)+(ly/h.ry)*(ly/h.ry)<=1)return h}
+    return null;
+  }
 
   // non-drag tap on a projected gift / tree wish card
   let press=null,moved=false;
@@ -117,7 +122,7 @@
       if(!wh||!wh.length){if(stageEl.style.cursor==='pointer')stageEl.style.cursor='';return}
       const rect=treeCanvasEl.getBoundingClientRect();if(!rect.width)return;
       const x=(e.clientX-rect.left)*(window.treeState.w/rect.width),y=(e.clientY-rect.top)*(window.treeState.h/rect.height);
-      let over=false;for(let i=wh.length-1;i>=0;i--){const h=wh[i],dx=(x-h.x)/h.rx,dy=(y-h.y)/h.ry;if(dx*dx+dy*dy<=1){over=true;break}}
+      const over=!!wishHitAt(x,y);
       stageEl.style.cursor=over?'pointer':'';
     });
     stageEl.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)moved=true});
@@ -128,7 +133,7 @@
       const rect=treeCanvasEl.getBoundingClientRect();if(!rect.width)return;
       const x=(e.clientX-rect.left)*(window.treeState.w/rect.width),y=(e.clientY-rect.top)*(window.treeState.h/rect.height);
       const wh=window.treeState&&window.treeState.wishHits;
-      if(wh&&wh.length){for(let i=wh.length-1;i>=0;i--){const h=wh[i],dx=(x-h.x)/h.rx,dy=(y-h.y)/h.ry;if(dx*dx+dy*dy<=1){openWishLightbox(h.item);return}}}
+      if(wh&&wh.length){const hit=wishHitAt(x,y);if(hit){openWishLightbox(hit.item);return}}
       const hits=window.treeState&&window.treeState.giftHits;if(!hits||!hits.length)return;
       if(hits.some(h=>Math.hypot(x-h.x,y-h.y)<=h.r))drawFortune();
     });
