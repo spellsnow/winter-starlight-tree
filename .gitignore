@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.netlify/
+preview/
+data/
+.DS_Store
