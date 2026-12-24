@@ -79,6 +79,8 @@
   let press=null,moved=false;
   const stageEl=$('#stage'),treeCanvasEl=$('#particleTree');
   if(stageEl){
+    stageEl.addEventListener('selectstart',e=>e.preventDefault());
+    stageEl.addEventListener('dragstart',e=>e.preventDefault());
     stageEl.addEventListener('pointerdown',e=>{if(e.target.closest('#star')){press=null;return}press={x:e.clientX,y:e.clientY};moved=false});
     stageEl.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)moved=true});
     stageEl.addEventListener('pointercancel',()=>{press=null});

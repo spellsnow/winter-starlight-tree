@@ -116,9 +116,12 @@
     // snow-light around roots, driven by real accumulation state
     const sn=Math.max(0,Math.min(1,window.treeState?.snow??0));
     if(sn>.02){
-      ctx.save();ctx.translate(cx,cy+ry*.05);ctx.scale(1,ry/rx*.65);
-      const sg=ctx.createRadialGradient(0,0,0,0,0,rx*(.27+.1*sn));sg.addColorStop(0,'rgba(247,251,255,'+(.22+.2*sn)+')');sg.addColorStop(.46,'rgba(202,222,255,'+(.12+.12*sn)+')');sg.addColorStop(1,'rgba(140,165,250,0)');
-      ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,rx*(.27+.1*sn),0,6.283);ctx.fill();ctx.restore();
+      ctx.save();ctx.translate(cx,cy+ry*.045);ctx.scale(1,ry/rx*.58);
+      const rr=rx*(.34+.15*sn),sg=ctx.createRadialGradient(0,0,0,0,0,rr);
+      sg.addColorStop(0,'rgba(253,254,255,'+(.36+.28*sn)+')');sg.addColorStop(.34,'rgba(228,240,255,'+(.26+.24*sn)+')');sg.addColorStop(.7,'rgba(170,196,255,'+(.11+.12*sn)+')');sg.addColorStop(1,'rgba(140,165,250,0)');
+      ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.fill();
+      ctx.globalAlpha=.35+.35*sn;ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(0,0,rr*.36,0,6.283);ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
   }
