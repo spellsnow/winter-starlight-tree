@@ -607,42 +607,68 @@ input,textarea,.letter-copy,.letter-sheet,.reply-card p,.fortune-sheet p,.custom
 const canvas=document.querySelector('#sky'),ctx=canvas.getContext('2d'),stage=document.querySelector('#stage'),message=document.querySelector('#message'),star=document.querySelector('#star');let W,H,dpr,particles=[],snowflakes=[],bursts=[];
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(150,Math.floor(W/7))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.2,a:Math.random()*.8+.2,s:Math.random()*.22+.04,p:Math.random()*6.28}))}addEventListener('resize',resize);resize();
 function frame(t){ctx.clearRect(0,0,W,H);for(const p of particles){p.y+=p.s;if(p.y>H)p.y=-4;p.p+=.015;const a=p.a*(.55+.45*Math.sin(p.p));ctx.fillStyle=`rgba(255,224,148,${a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}bursts.forEach((b,i)=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.025;b.life-=.018;ctx.fillStyle=`rgba(${b.c},${Math.max(0,b.life)})`;ctx.beginPath();ctx.arc(b.x,b.y,1.7,0,Math.PI*2);ctx.fill();if(b.life<=0)bursts.splice(i,1)});requestAnimationFrame(frame)}requestAnimationFrame(frame);
-/* Snowfall: vendored Whiteout (MIT) realistic preset — white rotating six-point snowflakes,
-   parallax depth, touch trail; random wind and snow accumulation mapped from our tree state. */
-let snowCtrl=null,snowReady=false,snowStarting=false,snowWindTimer=0,snowBase=0,snowMax=0;
-function snowCounts(){const small=innerWidth<700;snowBase=small?72:112;snowMax=small?134:204;return{base:snowBase,max:snowMax}}
-function snowDesiredCount(){snowCounts();const t=Math.max(0,Math.min(1,((window.treeState?.snowTarget??.30)-.30)/.70));return Math.round(snowBase+(snowMax-snowBase)*t)}
+/* Snowfall: vendored Whiteout (MIT) — three depth layers:
+   sharp mid/far six-point flakes, gaussian-blurred near flakes, and soft bokeh glow.
+   Shared random gusts, count control from snowTarget, and built-in touch trail. */
+let snowLayers=[],snowReady=false,snowStarting=false,snowWindTimer=0;
+function snowT(){return Math.max(0,Math.min(1,((window.treeState?.snowTarget??.30)-.30)/.70))}
+function snowHost(id,z){
+  let h=document.getElementById(id);
+  if(!h){h=document.createElement('div');h.id=id;h.setAttribute('aria-hidden','true');h.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:'+z+';pointer-events:none';document.body.appendChild(h)}
+  return h;
+}
+function snowDesiredCount(layer){return Math.round(layer.base+(layer.max-layer.base)*snowT())}
 async function initSnowEngine(){
   if(snowReady||snowStarting)return;snowStarting=true;
   try{
     const w=await import('./vendor/whiteout.js');
     const small=innerWidth<700;
-    snowCtrl=w.createSnowfall('#snowfall',{
-      ...w.PRESETS.realistic,
-      count:snowDesiredCount(),
-      minSize:small?3.0:3.3,maxSize:small?13.5:15.5,
-      minSpeed:15,maxSpeed:54,
-      sway:small?34:38,swaySpeed:1.15,
-      wind:8,gust:15,gustSpeed:5.5,
-      opacity:.98,color:'#ffffff',
-      interactive:true,mouseMode:'trail',mouseRadius:small?110:145,mouseForce:1.15,
-      pixelRatio:2
-    });
-    snowReady=true;
-    window.__snowCtrl=snowCtrl;
+    const specs=[
+      {id:'snowfall',z:6,base:small?40:60,max:small?66:100,filter:'none',interactive:true,
+       options:(count)=>({...w.PRESETS.realistic,count,
+         minSize:small?2.7:3.0,maxSize:small?9.5:11.5,minSpeed:15,maxSpeed:54,
+         sway:small?32:38,swaySpeed:1.15,wind:8,gust:15,gustSpeed:5.5,
+         opacity:.98,color:'#ffffff',interactive:true,mouseMode:'trail',
+         mouseRadius:small?110:145,mouseForce:1.15,pixelRatio:2})},
+      {id:'snowfallNear',z:7,base:small?16:28,max:small?28:50,filter:'',interactive:true,
+       options:(count)=>({...w.PRESETS.custom,count,customImage:'./vendor/snow-near-blur.png',
+         minSize:small?11:13,maxSize:small?24:30,minSpeed:24,maxSpeed:70,
+         sway:small?38:46,swaySpeed:1.05,wind:12,gust:20,gustSpeed:5,
+         opacity:.86,color:'#ffffff',rotation:true,minRotationSpeed:-2.1,maxRotationSpeed:2.1,
+         interactive:true,mouseMode:'trail',mouseRadius:small?120:160,mouseForce:1.2,pixelRatio:small?0.9:0.7})},
+      {id:'snowfallGlow',z:8,base:small?7:11,max:small?12:18,filter:'',interactive:false,
+       options:(count)=>({...w.PRESETS.custom,count,customImage:'./vendor/snow-bokeh.png',
+         minSize:small?10:14,maxSize:small?25:34,minSpeed:9,maxSpeed:32,
+         sway:44,swaySpeed:.6,wind:10,gust:16,gustSpeed:5,
+         opacity:.5,color:'#ffffff',rotation:false,
+         interactive:false,pixelRatio:small?0.8:0.6})}
+    ];
+    for(const sp of specs){
+      const host=snowHost(sp.id,sp.z);
+      const ctrl=w.createSnowfall(host,sp.options(sp.base));
+      snowLayers.push({id:sp.id,ctrl,base:sp.base,max:sp.max,filter:sp.filter});
+    }
+    snowReady=true;window.__snowCtrl=snowLayers[0].ctrl;window.__snowLayers=snowLayers;
     scheduleSnowWind();
-  }catch(err){console.warn('Snow engine unavailable:',err)}
+  }catch(err){
+    console.warn('Snow engine unavailable:',err);
+    for(const l of snowLayers){try{l.ctrl.destroy()}catch(e){}}
+    snowLayers=[];snowReady=false;
+  }
   snowStarting=false;
 }
+function updateSnowCount(){
+  if(!snowReady)return;
+  for(const l of snowLayers){try{l.ctrl.setCount(snowDesiredCount(l))}catch(e){}}
+}
 function scheduleSnowWind(){
-  if(!snowReady||!snowCtrl)return;
+  if(!snowReady||!snowLayers.length)return;
   clearTimeout(snowWindTimer);
   snowWindTimer=setTimeout(()=>{
-    try{if(snowCtrl){const wind=(Math.random()-.32)*(Math.random()<.22?70:34);snowCtrl.update({wind})}}catch(e){}
+    try{const wind=(Math.random()-.32)*(Math.random()<.22?70:34);for(const l of snowLayers)l.ctrl.update({wind})}catch(e){}
     scheduleSnowWind();
   },1900+Math.random()*3000);
 }
-function updateSnowCount(){if(snowReady&&snowCtrl){try{snowCtrl.setCount(snowDesiredCount())}catch(e){}}}
 addEventListener('resize',updateSnowCount);
 function snow(){
   if(window.treeState)window.treeState.snowTarget=Math.min(1,(window.treeState.snowTarget||.30)+.26);
