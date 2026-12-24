@@ -854,10 +854,21 @@ function setTreeWishes(items){
   const jitter=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
   treeWishCards=all.map((item,i)=>{
     if(leafMode){
-      const u=(i+.5)/all.length;
-      const t=Math.max(.10,Math.min(.87,.13+.74*Math.pow(u,.74)+(jitter(i,2)-.5)*.065));
-      const a=i*2.399963+0.63+(jitter(i,1)-.5)*.35;
-      return {item,img:item.photo?getWishImage(item.photo):null,t,a,leaf:true,lj:(jitter(i,3)-.5)*.32,first:i===0};
+      const n=all.length,rows=Math.min(12,Math.max(5,Math.round(Math.sqrt(n)*1.15)));
+      if(!setTreeWishes._rows||setTreeWishes._rowsN!==n){
+        const weights=[];let wsum=0;
+        for(let r=0;r<rows;r++){const tt=.13+(r/Math.max(1,rows-1))*.83,wt=.55+tt;weights.push(wt);wsum+=wt}
+        const counts=weights.map(w=>Math.max(2,Math.floor(n*w/wsum)));
+        let rem=n-counts.reduce((a,b)=>a+b,0);
+        for(let r=rows-1;rem>0;r=(r-1+rows)%rows,rem--)counts[r]++;
+        setTreeWishes._rowsN=n;setTreeWishes._rows={rows,counts};
+      }
+      const {rows:rr,counts}=setTreeWishes._rows;let idx=0,row=0,inRow=0;
+      for(let r=0;r<rr;r++){if(i<idx+counts[r]){row=r;inRow=i-idx;break}idx+=counts[r]}
+      const baseT=.13+(row/Math.max(1,rr-1))*.83;
+      const t=Math.max(.09,Math.min(.975,baseT+(jitter(i,2)-.5)*.055));
+      const a=inRow*2*Math.PI/counts[row]+row*.67+(jitter(i,1)-.5)*.44;
+      return {item,img:item.photo?getWishImage(item.photo):null,t,a,leaf:true,lj:(jitter(i,3)-.5)*.44,js:.82+jitter(i,4)*.34,jr:.95+(jitter(i,5)-.5)*.12,first:i===0};
     }
     const sl=slots[i%slots.length],cyc=Math.floor(i/slots.length);
     return {item,img:item.photo?getWishImage(item.photo):null,t:Math.min(.69,sl[0]+cyc*.018),a:sl[1]+cyc*.42,first:i===0};
@@ -980,10 +991,10 @@ function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
   treeState.wishHits=[];
   if(!treeWishCards.length||scatter>.46)return;
   const ctx=treeCtx,N=treeWishCards.length,leafMode=N>10;
-  const fade=Math.max(0,1-scatter*2.15),leafScale=leafMode?Math.max(.44,.68-(N-20)*.0024):1,multi=leafMode?leafScale:(N>1?.86:1),baseR=w*.395,top=h*.132,treeH=h*.742;
+  const fade=Math.max(0,1-scatter*2.15),leafScale=leafMode?Math.max(.48,.70-(N-20)*.0022):1,multi=leafMode?leafScale:(N>1?.86:1),baseR=w*.395,top=h*.132,treeH=h*.742;
   const list=[];
   for(let i=0;i<treeWishCards.length;i++){
-    const c=treeWishCards[i],theta=c.a+treeState.angle,R=(baseR*Math.pow(c.t,.88)+4)*1.035;
+    const c=treeWishCards[i],theta=c.a+treeState.angle,R=(baseR*Math.pow(c.t,.88)+4)*1.035*(c.jr||1);
     const wx=Math.cos(theta)*R,wz=Math.sin(theta)*R,wy=(top+c.t*treeH)-h*.5;
     const y1=wy*cosT-wz*sinT,z2=wy*sinT+wz*cosT,pr=focal/(focal+z2);
     list.push({c,i,sx:cx+wx*pr,sy:cy+y1*pr,pr,z2,theta});
@@ -992,9 +1003,9 @@ function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
   for(const o of list){
     const {c,i,sx,sy,pr,theta}=o;
     const depth=Math.max(leafMode?.43:.55,Math.min(1,leafMode?.46+.58*((pr-.72)/.5):.64+((pr-.82)/.38)*.36));
-    const leafLean=leafMode?(Math.cos(theta)*.58+(c.lj||0)):0,leafFc=leafMode?(.52+.48*Math.abs(Math.sin(theta))):1;
+    const leafLean=leafMode?(-Math.cos(theta)*.68+(c.lj||0)):0,leafFc=leafMode?(.5+.5*Math.abs(Math.sin(theta))):1;
     const rot=leafMode?(leafLean+Math.sin(t*.00078+i*1.7)*.055+treeState.tilt*.22):(Math.sin(t*.0007+i*1.7)*.03+(treeState.tilt*.22));
-    const hitCw=(c.item.photo?w*(i===0&&!leafMode?.16:.145)*pr:w*(i===0&&!leafMode?.14:.122)*pr)*multi,hitCh=c.item.photo?hitCw*1.23:hitCw*1.28;
+    const cardMulti=multi*(leafMode?(c.js||1):1),hitCw=(c.item.photo?w*(i===0&&!leafMode?.16:.145)*pr:w*(i===0&&!leafMode?.14:.122)*pr)*cardMulti,hitCh=c.item.photo?hitCw*1.23:hitCw*1.28;
     treeState.wishHits.push({x:sx,y:sy,rx:hitCw*.6*leafFc,ry:hitCh*.6,rot:leafMode?rot:0,item:c.item});
     const imgReady=!!(c.img&&c.img.complete&&c.img.naturalWidth);
     if(!c.tex||(c.item.photo&&imgReady&&!c.texPhoto)){c.tex=buildWishCardTexture(c);c.texPhoto=imgReady}
@@ -1271,10 +1282,10 @@ function drawTreeParticles(t){
   treeCtx.globalAlpha=1;treeCtx.globalCompositeOperation='source-over';
   drawTreeBow(cx,cy,w,h,cosT,sinT,focal);
   drawGiftParticles(t);
-  drawWishCards(cx,cy,w,h,cosT,sinT,focal,treeState.scatter,t);
   const snowLevel=Math.max(0,Math.min(1,treeState.snow));
   if(!window.TreeGLReady)drawSnowField(cx,groundY,snowLevel,t);
   drawGiftBoxes(snowLevel,t);
+  drawWishCards(cx,cy,w,h,cosT,sinT,focal,treeState.scatter,t);
   const showNeb=treeState.scatter>.55&&treeWishCards.length>0;
   if(showNeb!==nebulaShown&&nebulaWishes){nebulaShown=showNeb;nebulaWishes.classList.toggle('show',showNeb);nebulaWishes.setAttribute('aria-hidden',showNeb?'false':'true')}
   const starBaseY=treeState.starBaseY||46,starLy=starBaseY-cy,starY=cy+starLy*cosT*(focal/(focal+starLy*sinT));
