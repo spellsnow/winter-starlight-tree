@@ -258,6 +258,13 @@ body.modal-open{overflow:hidden}
  .stage:before{bottom:-4%;width:min(108%,1100px);height:44%;filter:blur(17px);background:radial-gradient(ellipse at 50% 46%,rgba(247,249,255,.9) 0%,rgba(218,230,255,.74) 10%,rgba(178,195,255,.58) 22%,rgba(130,147,242,.42) 38%,rgba(71,81,190,.27) 56%,rgba(25,28,97,.11) 75%,transparent 92%),radial-gradient(ellipse at 35% 52%,rgba(225,234,255,.42) 0%,transparent 37%),radial-gradient(ellipse at 67% 48%,rgba(205,219,255,.38) 0%,transparent 35%),radial-gradient(ellipse at 48% 58%,rgba(246,248,255,.36) 0%,transparent 30%)}
  .stage:after{width:92%;height:30%;bottom:2%;border-color:rgba(241,220,163,.16);box-shadow:0 0 0 18px rgba(238,215,158,.032),0 0 0 42px rgba(238,215,158,.022),inset 0 0 120px rgba(170,190,255,.28);opacity:.8}
 }
+
+/* Tree rotates only: no whole-tree breathing / scale; starlight breathes in luminance instead */
+.tree{animation:none!important}
+@keyframes starHaloBreath{0%,100%{opacity:.62;transform:translate(-50%,-50%) scale(.93)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.09)}}
+@keyframes starCoreBreath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2) drop-shadow(0 0 7px #fff4bbcc)}}
+.star:before{animation:starHaloBreath 3.8s ease-in-out infinite!important;will-change:opacity,transform}
+.star svg{animation:starCoreBreath 3.8s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -786,7 +793,7 @@ function drawTreeParticles(t){
   drawSnowFront(cx,groundY,snowLevel,t);
   const starBaseY=treeState.starBaseY||46,starLy=starBaseY-cy,starY=cy+starLy*cosT*(focal/(focal+starLy*sinT));
   const sf=1-Math.max(0,Math.min(1,treeState.scatter*1.45)),hover=star.matches(':hover')?1.09:1;
-  const sScale=sf*hover*(1+.03*Math.sin(t*.0017)),sRot=treeState.angle*57.2958+treeState.tilt*18+Math.sin(t*.0007)*1.5;
+  const sScale=sf*hover,sRot=treeState.angle*57.2958+treeState.tilt*18;
   const tr='translateX(-50%) translateY('+(starY-starBaseY).toFixed(2)+'px) rotate('+sRot.toFixed(2)+'deg) scale('+sScale.toFixed(3)+')';
   if(tr!==treeState.starTr){star.style.transform=tr;treeState.starTr=tr}
   star.style.opacity=sf.toFixed(3);star.style.pointerEvents=sf<.2?'none':'auto';
