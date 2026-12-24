@@ -8,6 +8,8 @@
 
 线上站点：[spellsnow-winter-starlight-tree.netlify.app](https://spellsnow-winter-starlight-tree.netlify.app)
 
+GitHub `main` 分支的 push 会自动触发 Netlify 生产构建部署。
+
 ## 本地预览
 
 需要 Node.js 22+：
