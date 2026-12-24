@@ -505,9 +505,14 @@ const giftBoxes=[
  {orbit:-0.64,radius:108,by:405,w:66,h:47,d:20,front:['#2b8c4f','#0d4a2a'],top:['#53bd74','#2a7948'],side:['#1b663e','#0a301d'],ribbon:'#e9cd7b',bow:'#f1d68a',pattern:'stripes'}
 ];
 let treeWishCards=[],wishImageCache=new Map();
+function wishImageSrc(url){
+  if(!url)return '';
+  if(/netlify\.app$/i.test(location.hostname))return '/.netlify/images?url='+encodeURIComponent(url)+'&w=520&h=520&fit=cover&q=82';
+  return url;
+}
 function getWishImage(url){
-  let im=wishImageCache.get(url);
-  if(!im){im=new Image();im.src=url;wishImageCache.set(url,im)}
+  const src=wishImageSrc(url);let im=wishImageCache.get(src);
+  if(!im){im=new Image();im.src=src;wishImageCache.set(src,im)}
   return im;
 }
 function setTreeWishes(items){
@@ -567,6 +572,21 @@ function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
       ctx.restore();
       const cap=(c.item.author||'冬夜来信').trim().slice(0,14);
       ctx.fillStyle='#5a422c';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cap,0,ch/2-cw*.13);
+    } else if(c.item.photo){
+      const cw=w*(i===0?.16:.145)*pr,pad=cw*.085,iw=cw-pad*2,ih=iw*.94,ch=pad+ih+cw*.28+pad;
+      drawWishString(ctx,cw,ch,pr);
+      ctx.shadowColor='rgba(255,211,124,.5)';ctx.shadowBlur=cw*.28;
+      ctx.fillStyle='#fff9ed';ctx.fillRect(-cw/2,-ch/2,cw,ch);
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(120,85,42,.42)';ctx.lineWidth=Math.max(.8,1.2*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
+      const ix=-cw/2+pad,iy=-ch/2+pad;
+      let bg=ctx.createLinearGradient(0,iy,0,iy+ih);bg.addColorStop(0,'#2c3d7c');bg.addColorStop(1,'#131b40');ctx.fillStyle=bg;ctx.fillRect(ix,iy,iw,ih);
+      let shg=ctx.createRadialGradient(0,iy+ih*.42,0,0,iy+ih*.42,iw*.55);shg.addColorStop(0,'rgba(255,222,150,.24)');shg.addColorStop(1,'rgba(255,222,150,0)');ctx.fillStyle=shg;ctx.fillRect(ix,iy,iw,ih);
+      ctx.fillStyle='#ffe4a2';ctx.font=`${Math.max(12,Math.round(cw*.28))}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,iy+ih*.38);
+      ctx.fillStyle='rgba(255,238,200,.72)';ctx.font=`${Math.max(6,Math.round(cw*.13))}px "Kaiti SC","Songti SC",serif`;ctx.fillText('星光显影中…',0,iy+ih*.69);
+      ctx.strokeStyle='rgba(255,231,171,.28)';ctx.lineWidth=Math.max(.7,1*pr);ctx.beginPath();ctx.moveTo(-iw*.2,iy+ih*.81);ctx.lineTo(iw*.2,iy+ih*.81);ctx.stroke();
+      const cap=(c.item.author||'冬夜来信').trim().slice(0,14);
+      ctx.fillStyle='#5a422c';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.fillText(cap,0,ch/2-cw*.13);
     } else {
       const cw=w*(i===0?.195:.175)*pr,ch=cw*1.35;
       drawWishString(ctx,cw,ch,pr);
@@ -791,7 +811,7 @@ const envelopeEl=document.querySelector('#envelope');envelopeEl.onclick=openIntr
 document.querySelector('#letterEnter').onclick=enterStarlight;
 const guestPhoto=document.querySelector('#guestPhoto'),photoPreview=document.querySelector('#photoPreview'),fileName=document.querySelector('#fileName'),guestList=document.querySelector('#guestList'),qrModal=document.querySelector('#qrModal'),qrImage=document.querySelector('#qrImage'),qrUrl=document.querySelector('#qrUrl'),qrWarning=document.querySelector('#qrWarning');
 guestPhoto.addEventListener('change',()=>{const file=guestPhoto.files[0];if(!file){photoPreview.style.display='none';fileName.textContent='未选择图片 · 最大 4MB';return}fileName.textContent=file.name+' · '+Math.ceil(file.size/1024)+'KB';const reader=new FileReader();reader.onload=()=>{photoPreview.src=reader.result;photoPreview.style.display='block'};reader.readAsDataURL(file)});
-function renderGuest(item){const card=document.createElement('article');card.className='guest-entry';if(item.photo){const img=document.createElement('img');img.src=item.photo;img.alt='来信照片';card.append(img)}const copy=document.createElement('div');copy.className='guest-copy';const author=document.createElement('strong');author.textContent='✦ '+(item.author||'冬夜来信');copy.append(author);if(item.message){const p=document.createElement('p');p.textContent=item.message;copy.append(p)}const time=document.createElement('time');time.textContent=new Date(item.createdAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});copy.append(time);card.append(copy);guestList.append(card)}
+function renderGuest(item){const card=document.createElement('article');card.className='guest-entry';if(item.photo){const img=document.createElement('img');img.src=wishImageSrc(item.photo);img.alt='来信照片';card.append(img)}const copy=document.createElement('div');copy.className='guest-copy';const author=document.createElement('strong');author.textContent='✦ '+(item.author||'冬夜来信');copy.append(author);if(item.message){const p=document.createElement('p');p.textContent=item.message;copy.append(p)}const time=document.createElement('time');time.textContent=new Date(item.createdAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});copy.append(time);card.append(copy);guestList.append(card)}
 async function loadGuests(){try{const r=await fetch('/api/wishes');if(!r.ok)return;const items=await r.json();guestList.innerHTML='';items.forEach(renderGuest);setTreeWishes(items);setWishCount(items.length);if(items.length)message.textContent=`北极邮局已收到 ${items.length} 份星光。`}catch(e){message.textContent='本地预览模式：启动 server.mjs 后可共享照片和祝福。'}}loadGuests();
 document.querySelector('#guestSubmit').onclick=async()=>{const author=document.querySelector('#guestAuthor').value.trim()||'冬夜来信',msg=document.querySelector('#guestMessage').value.trim(),file=guestPhoto.files[0];if(file&&file.size>4*1024*1024){message.textContent='图片不能超过 4MB，请压缩后再试。';return}if(!msg&&!file){message.textContent='请写一句祝福，或选择一张照片。';return}const form=new FormData();form.append('author',author);form.append('message',msg);if(file)form.append('photo',file);const button=document.querySelector('#guestSubmit');button.disabled=true;button.textContent='正在寄出…';try{const r=await fetch('/api/wishes',{method:'POST',body:form});if(!r.ok)throw new Error(await r.text());const item=await r.json();setTreeWishes([item,...treeWishCards.map(c=>c.item)]);setWishCount(treeWishCards.length);guestList.prepend((()=>{const old=guestList.innerHTML;guestList.innerHTML='';renderGuest(item);guestList.insertAdjacentHTML('beforeend',old);return document.createDocumentFragment()})());document.querySelector('#guestAuthor').value='';document.querySelector('#guestMessage').value='';guestPhoto.value='';photoPreview.style.display='none';fileName.textContent='未选择图片 · 最大 4MB';fire();message.textContent='你的星愿已挂在树上，愿它被冬夜听见。'}catch(e){message.textContent='寄出失败：'+e.message}finally{button.disabled=false;button.textContent='挂上圣诞树'}};
 document.querySelector('#qrOpen').onclick=()=>{const url=location.href;qrImage.src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(url);qrUrl.textContent=url;qrWarning.textContent=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'当前是本机地址，手机无法扫描访问；部署到公网 HTTPS 后二维码才可分享。':'';qrModal.classList.add('open')};document.querySelector('#qrClose').onclick=()=>qrModal.classList.remove('open');qrModal.onclick=e=>{if(e.target===qrModal)qrModal.classList.remove('open')};
