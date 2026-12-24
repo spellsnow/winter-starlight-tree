@@ -370,7 +370,7 @@ input,textarea,.letter-copy,.letter-sheet,.reply-card p,.fortune-sheet p,.custom
 <link rel="stylesheet" href="features.css" />
 </head>
 <body>
-<canvas id="sky"></canvas><canvas id="snowfall"></canvas><div class="grain"></div>
+<canvas id="sky"></canvas><div id="snowfall" aria-hidden="true"></div><div class="grain"></div>
 <section class="intro" id="intro">
  <div class="envelope-wrap">
   <div class="intro-label">冬夜星光 <i>·</i> 专属投递</div>
@@ -607,140 +607,49 @@ input,textarea,.letter-copy,.letter-sheet,.reply-card p,.fortune-sheet p,.custom
 const canvas=document.querySelector('#sky'),ctx=canvas.getContext('2d'),stage=document.querySelector('#stage'),message=document.querySelector('#message'),star=document.querySelector('#star');let W,H,dpr,particles=[],snowflakes=[],bursts=[];
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(150,Math.floor(W/7))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.2,a:Math.random()*.8+.2,s:Math.random()*.22+.04,p:Math.random()*6.28}))}addEventListener('resize',resize);resize();
 function frame(t){ctx.clearRect(0,0,W,H);for(const p of particles){p.y+=p.s;if(p.y>H)p.y=-4;p.p+=.015;const a=p.a*(.55+.45*Math.sin(p.p));ctx.fillStyle=`rgba(255,224,148,${a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}bursts.forEach((b,i)=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.025;b.life-=.018;ctx.fillStyle=`rgba(${b.c},${Math.max(0,b.life)})`;ctx.beginPath();ctx.arc(b.x,b.y,1.7,0,Math.PI*2);ctx.fill();if(b.life<=0)bursts.splice(i,1)});requestAnimationFrame(frame)}requestAnimationFrame(frame);
-const snowCanvas=document.querySelector('#snowfall'),snowCtx=snowCanvas.getContext('2d');let snowW=0,snowH=0,snowDpr=1,snowLast=0,snowSprites={};
-function makeSnowSprite(kind,variant){
-  const S=96,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),m=S/2;
-  if(kind==='crystal'){
-    g.translate(m,m);
-    const halo=g.createRadialGradient(0,0,0,0,0,S*.28);halo.addColorStop(0,'rgba(255,255,255,.18)');halo.addColorStop(1,'rgba(240,248,255,0)');g.fillStyle=halo;g.beginPath();g.arc(0,0,S*.28,0,6.283);g.fill();
-    g.strokeStyle='rgba(255,255,255,.97)';g.fillStyle='rgba(255,255,255,.97)';g.lineCap='round';g.lineJoin='round';
-    const arm=S*(.33+variant*.028);
-    for(let i=0;i<6;i++){
-      g.save();g.rotate(i*Math.PI/3+variant*.105);
-      g.lineWidth=S*.03;g.beginPath();g.moveTo(0,-S*.04);g.lineTo(0,-arm);g.stroke();
-      for(const [yy,len] of [[.43,.22],[.64,.17],[.82,.1]]){
-        g.lineWidth=S*.026;const y=-arm*yy,l=arm*len*(variant===1?1.16:1);
-        g.beginPath();g.moveTo(0,y);g.lineTo(-l,y-l*.72);g.moveTo(0,y);g.lineTo(l,y-l*.72);g.stroke();
-      }
-      if(variant===2){g.lineWidth=S*.02;const y=-arm*.3;g.beginPath();g.moveTo(0,y);g.lineTo(-arm*.1,y+arm*.055);g.moveTo(0,y);g.lineTo(arm*.1,y+arm*.055);g.stroke()}
-      g.restore();
-    }
-    g.beginPath();g.arc(0,0,S*.036,0,6.283);g.fill();
-  }else if(kind==='speck'){
-    const rg=g.createRadialGradient(m,m,0,m,m,S*.47);
-    rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.38,'rgba(253,254,255,.98)');rg.addColorStop(.62,'rgba(242,250,255,.68)');rg.addColorStop(.84,'rgba(234,246,255,.18)');rg.addColorStop(1,'rgba(231,243,255,0)');
-    g.fillStyle=rg;g.beginPath();g.arc(m,m,S*.48,0,6.283);g.fill();
-    if(variant===2){g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(m+5,m-3,4.4,2.1,-.55,0,6.283);g.fill()}
-  }else if(kind==='fluff'){
-    const lobes=6+variant;
-    for(let k=0;k<lobes;k++){
-      const ang=k*2.399+variant*.8,rad=S*(.055+.052*((k*7+variant*3)%4)),x=m+Math.cos(ang)*rad,y=m+Math.sin(ang)*rad,rr=S*(.135+.038*((k*5+variant)%3));
-      const rg=g.createRadialGradient(x,y,0,x,y,rr);rg.addColorStop(0,'rgba(255,255,255,.62)');rg.addColorStop(.34,'rgba(247,252,255,.42)');rg.addColorStop(.72,'rgba(238,248,255,.14)');rg.addColorStop(1,'rgba(236,247,255,0)');
-      g.fillStyle=rg;g.beginPath();g.arc(x,y,rr,0,6.283);g.fill();
-    }
-    const core=g.createRadialGradient(m,m,0,m,m,S*.38);core.addColorStop(0,'rgba(255,255,255,.95)');core.addColorStop(.36,'rgba(255,255,255,.8)');core.addColorStop(.72,'rgba(246,252,255,.32)');core.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=core;g.beginPath();g.arc(m,m,S*.38,0,6.283);g.fill();
-  }else{
-    const rg=g.createRadialGradient(m,m,0,m,m,S*.47);
-    rg.addColorStop(0,'rgba(255,255,255,.76)');rg.addColorStop(.34,'rgba(253,254,255,.72)');rg.addColorStop(.64,'rgba(248,252,255,.58)');rg.addColorStop(.84,'rgba(246,251,255,.32)');rg.addColorStop(.94,'rgba(244,250,255,.07)');rg.addColorStop(1,'rgba(244,250,255,0)');
-    g.fillStyle=rg;g.beginPath();g.arc(m,m,S*.47,0,6.283);g.fill();
-    g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=2.4;g.beginPath();g.arc(m,m,S*(.34+variant*.026),0,6.283);g.stroke();
-  }
-  return c;
+/* Snowfall: vendored Whiteout (MIT) realistic preset — white rotating six-point snowflakes,
+   parallax depth, touch trail; random wind and snow accumulation mapped from our tree state. */
+let snowCtrl=null,snowReady=false,snowStarting=false,snowWindTimer=0,snowBase=0,snowMax=0;
+function snowCounts(){const small=innerWidth<700;snowBase=small?72:112;snowMax=small?134:204;return{base:snowBase,max:snowMax}}
+function snowDesiredCount(){snowCounts();const t=Math.max(0,Math.min(1,((window.treeState?.snowTarget??.30)-.30)/.70));return Math.round(snowBase+(snowMax-snowBase)*t)}
+async function initSnowEngine(){
+  if(snowReady||snowStarting)return;snowStarting=true;
+  try{
+    const w=await import('./vendor/whiteout.js');
+    const small=innerWidth<700;
+    snowCtrl=w.createSnowfall('#snowfall',{
+      ...w.PRESETS.realistic,
+      count:snowDesiredCount(),
+      minSize:small?3.0:3.3,maxSize:small?13.5:15.5,
+      minSpeed:15,maxSpeed:54,
+      sway:small?34:38,swaySpeed:1.15,
+      wind:8,gust:15,gustSpeed:5.5,
+      opacity:.98,color:'#ffffff',
+      interactive:true,mouseMode:'trail',mouseRadius:small?110:145,mouseForce:1.15,
+      pixelRatio:2
+    });
+    snowReady=true;
+    window.__snowCtrl=snowCtrl;
+    scheduleSnowWind();
+  }catch(err){console.warn('Snow engine unavailable:',err)}
+  snowStarting=false;
 }
-for(const kind of ['speck','fluff','bokeh','crystal'])for(let v=0;v<3;v++)snowSprites[kind+'_'+v]=makeSnowSprite(kind,v);
-function makeSnowflake(initial=false){
-  const depth=Math.pow(Math.random(),.94);let kind,size,alpha,rs=0;
-  if(depth<.60){
-    const q=depth/.60;kind='speck';size=(1.15+Math.pow(q,1.5)*2.0)*(.9+Math.random()*.45);alpha=(.4+q*.3)*(.8+Math.random()*.3);
-  }else if(depth<.90){
-    const q=(depth-.60)/.30;kind='fluff';size=(2.8+q*3.4)*(.85+Math.random()*.4);alpha=(.42+q*.28)*(.85+Math.random()*.25);rs=(Math.random()-.5)*.0085;
-  }else if(depth<.975){
-    const q=(depth-.90)/.075;kind='bokeh';size=(8+q*6)*(.85+Math.random()*.3);alpha=(.18+q*.14)*(.8+Math.random()*.3);
-  }else{
-    const q=(depth-.975)/.025;kind='bokeh';size=(15+q*12)*(.86+Math.random()*.25);alpha=(.11+q*.09)*(.8+Math.random()*.3);
-  }
-  if(kind!=='bokeh'&&depth>.24&&Math.random()<.095){
-    kind='crystal';size=(6.2+depth*5.2)*(.88+Math.random()*.32);alpha=(.44+depth*.26)*(.84+Math.random()*.25);rs=(Math.random()-.5)*.0075;
-  }
-  return{x:Math.random()*snowW,y:initial?Math.random()*snowH:-16-Math.random()*Math.max(70,snowH*.16),z:depth,size,alpha,phase:Math.random()*6.283,phase2:Math.random()*6.283,sway:.22+depth*.6,vx:(Math.random()-.5)*.13,vy:.15+Math.pow(depth,2.1)*1.55+Math.random()*.16,rot:Math.random()*6.283,rs,kind,sprite:kind+'_'+Math.floor(Math.random()*3),ix:0,iy:0};
+function scheduleSnowWind(){
+  if(!snowReady||!snowCtrl)return;
+  clearTimeout(snowWindTimer);
+  snowWindTimer=setTimeout(()=>{
+    try{if(snowCtrl){const wind=(Math.random()-.32)*(Math.random()<.22?70:34);snowCtrl.update({wind})}}catch(e){}
+    scheduleSnowWind();
+  },1900+Math.random()*3000);
 }
-const snowWind={value:.08,target:.08,next:0,gust:0,gustUntil:0,gustNext:0};
-const snowTouch={id:null,x:0,y:0,vx:0,vy:0,active:false};
-function snowStir(x,y,dx,dy,pulse){
-  for(const f of snowflakes){
-    const fx=f.x-x,fy=f.y-y,d=Math.hypot(fx,fy)||1,R=(pulse?105:135)+f.z*42;if(d>R)continue;
-    const nx=fx/d,ny=fy/d,fall=Math.pow(1-d/R,1.6);
-    if(pulse){
-      f.ix+=(nx*.95-ny*.62)*fall*1.9;f.iy+=(ny*.95+nx*.62)*fall*1.9;
-      f.x+=nx*fall*2.4;f.y+=ny*fall*2.4;
-    }else{
-      const mag=Math.min(16,Math.hypot(dx,dy));
-      f.ix+=(nx*.6-ny*.45)*fall*1.05+dx*fall*.11;f.iy+=(ny*.6+nx*.45)*fall*1.05+dy*fall*.11;
-      f.x+=(nx*(1+mag*.28)+dx*.46-ny*mag*.32)*fall*1.25;f.y+=(ny*(.9+mag*.22)+dy*.46+nx*mag*.32)*fall*1.25;
-    }
-  }
+function updateSnowCount(){if(snowReady&&snowCtrl){try{snowCtrl.setCount(snowDesiredCount())}catch(e){}}}
+addEventListener('resize',updateSnowCount);
+function snow(){
+  if(window.treeState)window.treeState.snowTarget=Math.min(1,(window.treeState.snowTarget||.30)+.26);
+  updateSnowCount();
+  message.textContent=treeState.snowTarget>=1?'雪越积越厚，圣诞树下的雪地已经铺满啦。':'雪落下来了，树下的新雪又厚了一点。';
 }
-function snowPointerDown(e){
-  if(snowTouch.id!==null||(e.pointerType==='mouse'&&e.button!==0))return;
-  snowTouch.id=e.pointerId;snowTouch.x=e.clientX;snowTouch.y=e.clientY;snowTouch.vx=0;snowTouch.vy=0;snowTouch.active=true;
-  snowStir(e.clientX,e.clientY,0,0,true);
-  if(snowflakes.length<520){
-    for(let i=0;i<7;i++){const nf=makeSnowflake();nf.x=e.clientX+(Math.random()-.5)*74;nf.y=e.clientY+(Math.random()-.5)*48;nf.vx=(Math.random()-.5)*.4;nf.ix=(Math.random()-.5)*3.1;nf.iy=-.5-Math.random()*1.4;snowflakes.push(nf)}
-    snowflakes.sort((a,b)=>a.z-b.z);
-  }
-}
-function snowPointerMove(e){
-  if(!snowTouch.active||e.pointerId!==snowTouch.id)return;
-  const dx=e.clientX-snowTouch.x,dy=e.clientY-snowTouch.y;
-  snowTouch.x=e.clientX;snowTouch.y=e.clientY;
-  if(dx||dy)snowStir(e.clientX,e.clientY,dx,dy,false);
-}
-function snowPointerEnd(e){
-  if(e.pointerId!==snowTouch.id)return;
-  snowTouch.id=null;snowTouch.active=false;
-}
-window.addEventListener('pointerdown',snowPointerDown,{passive:true});
-window.addEventListener('pointermove',snowPointerMove,{passive:true});
-window.addEventListener('pointerup',snowPointerEnd,{passive:true});
-window.addEventListener('pointercancel',snowPointerEnd,{passive:true});
-function resizeSnow(){
-  snowDpr=Math.min(devicePixelRatio||1,1.6);snowW=innerWidth;snowH=innerHeight;
-  snowCanvas.width=Math.max(1,Math.round(snowW*snowDpr));snowCanvas.height=Math.max(1,Math.round(snowH*snowDpr));
-  snowCanvas.style.width=snowW+'px';snowCanvas.style.height=snowH+'px';snowCtx.setTransform(snowDpr,0,0,snowDpr,0,0);
-  const base=Math.min(260,Math.max(112,Math.round(snowW*snowH/6200)));
-  snowflakes=Array.from({length:base},()=>makeSnowflake(true));snowflakes.sort((a,b)=>a.z-b.z);
-  snowWind.next=0;snowWind.gustNext=0;snowWind.gust=0;snowWind.value=.08;snowWind.target=.08;
-  snowTouch.active=false;snowTouch.id=null;
-}
-function drawSnow(t){
-  if(!snowLast)snowLast=t;const dt=Math.min(2.4,(t-snowLast)/16.667);snowLast=t;
-  snowCtx.clearRect(0,0,snowW,snowH);
-  if(t>snowWind.next){snowWind.target=(Math.random()-.38)*(Math.random()<.22?.95:.55);snowWind.next=t+1800+Math.random()*3300}
-  snowWind.value+=(snowWind.target-snowWind.value)*.012*dt;
-  if(t>snowWind.gustNext){if(Math.random()<.62){snowWind.gust=(Math.random()<.5?-1:1)*(.22+Math.random()*.62);snowWind.gustUntil=t+430+Math.random()*840}snowWind.gustNext=t+1700+Math.random()*3100}
-  snowWind.gust*=Math.pow(t<snowWind.gustUntil?.988:.9,dt);
-  const air=snowWind.value+snowWind.gust;
-  for(const f of snowflakes){
-    const z=f.z,wz=.25+z*.85;
-    f.ix*=Math.pow(.93,dt);f.iy*=Math.pow(.93,dt);
-    const turb=Math.sin(t*.00058+f.phase)*f.sway+Math.sin(t*.00125+f.phase2)*.09*(.5+z);
-    f.x+=(f.vx+air*wz+turb+f.ix)*dt;
-    f.y+=(f.vy+Math.sin(t*.0009+f.phase2)*.04*wz+f.iy)*dt;
-    if(f.rs)f.rot+=f.rs*dt;
-    if(f.x<-42)f.x=snowW+36;else if(f.x>snowW+42)f.x=-36;
-    if(f.y>snowH+28){
-      const nf=makeSnowflake();nf.x=f.x+(Math.random()-.5)*snowW*.16;nf.y=-16-Math.random()*60;Object.assign(f,nf);
-    }else if(f.y<-60){f.y=snowH+20}
-    const tw=.82+.18*Math.sin(t*.0011+f.phase2),size=f.size*(.94+.06*Math.sin(t*.00072+f.phase));
-    snowCtx.globalAlpha=Math.max(.015,Math.min(1,f.alpha*tw));
-    const spr=snowSprites[f.sprite];
-    if(f.rs){snowCtx.save();snowCtx.translate(f.x,f.y);snowCtx.rotate(f.rot);snowCtx.drawImage(spr,-size/2,-size/2,size,size);snowCtx.restore()}
-    else snowCtx.drawImage(spr,f.x-size/2,f.y-size/2,size,size);
-  }
-  snowCtx.globalAlpha=1;requestAnimationFrame(drawSnow);
-}
-addEventListener('resize',resizeSnow);resizeSnow();requestAnimationFrame(drawSnow);
-function snow(){for(let i=0;i<90&&snowflakes.length<500;i++)snowflakes.push(makeSnowflake());snowflakes.sort((a,b)=>a.z-b.z);treeState.snowTarget=Math.min(1,(treeState.snowTarget||.30)+.26);message.textContent=treeState.snowTarget>=1?'雪越积越厚，圣诞树下的雪地已经铺满啦。':'雪落下来了，树下的新雪又厚了一点。'}
+initSnowEngine();
 
 function fire(x=W/2,y=H*.4){const colors=['255,217,128','183,239,255','232,136,145'];for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,v=Math.random()*3+1;bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:colors[i%3],life:1})}message.textContent='星光在夜空里开了一朵花。'}
 const treeCanvas=document.querySelector('#particleTree'),treeCtx=treeCanvas.getContext('2d'),treeState={w:0,h:0,angle:.2,tilt:.06,targetTilt:.06,scatter:0,scatterTarget:0,particles:[],sprites:{},last:0,dragging:false,dragX:0,dragY:0,snow:.30,snowTarget:.30};window.treeState=treeState;
