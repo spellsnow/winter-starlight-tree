@@ -932,11 +932,10 @@ function drawGiftBox(g,level,alpha=1){
   // top
   let tg=ctx.createLinearGradient(x0,y0-dy,x1,y0);tg.addColorStop(0,g.top[0]);tg.addColorStop(1,g.top[1]);
   ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+dx,y0-dy);ctx.lineTo(x1+dx,y0-dy);ctx.lineTo(x1,y0);ctx.closePath();ctx.fillStyle=tg;ctx.fill();
-  // snow cap on the lid
-  if(level>.14){
-    ctx.save();ctx.globalAlpha=alpha*Math.min(.86,.15+level*.7);
-    let snowGrad=ctx.createLinearGradient(x0,y0-dy,x1,y0);snowGrad.addColorStop(0,'rgba(251,253,255,.9)');snowGrad.addColorStop(1,'rgba(211,232,255,.7)');
-    ctx.fillStyle=snowGrad;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+dx,y0-dy);ctx.lineTo(x1+dx,y0-dy);ctx.lineTo(x1,y0);ctx.closePath();ctx.fill();
+  // Snow only catches a thin highlight along the back edge of the lid; never covers the gift's colours.
+  if(level>.14&&alpha>.2){
+    ctx.save();ctx.globalAlpha=alpha*Math.min(.42,.12+level*.28);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(1.1,g.w*.018);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x0+dx*.18,y0-dy*.86);ctx.lineTo(x1+dx*.82,y0-dy*.86);ctx.stroke();
     ctx.restore();
   }
   // front
@@ -1089,7 +1088,6 @@ function drawTreeParticles(t){
   const snowLevel=Math.max(0,Math.min(1,treeState.snow));
   if(!window.TreeGLReady)drawSnowField(cx,groundY,snowLevel,t);
   drawGiftBoxes(snowLevel,t);
-  if(!window.TreeGLReady)drawSnowFront(cx,groundY,snowLevel,t);
   const showNeb=treeState.scatter>.55&&treeWishCards.length>0;
   if(showNeb!==nebulaShown&&nebulaWishes){nebulaShown=showNeb;nebulaWishes.classList.toggle('show',showNeb);nebulaWishes.setAttribute('aria-hidden',showNeb?'false':'true')}
   const starBaseY=treeState.starBaseY||46,starLy=starBaseY-cy,starY=cy+starLy*cosT*(focal/(focal+starLy*sinT));
