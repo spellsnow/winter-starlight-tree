@@ -133,6 +133,8 @@ h1{background:linear-gradient(105deg,#b77a20 0%,#ffe49a 14%,#fff8cc 26%,#e0ad42 
 .letter-enter:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .letter-enter:focus-visible{outline:2px solid #795117;outline-offset:4px}
 
+/* North Star follows tree rotation, tilt and scatter */
+.star{animation:none!important;transition:filter .35s ease,opacity .18s ease!important;will-change:transform,opacity;transform-origin:50% 50%}
 </style>
 </head>
 <body>
@@ -324,12 +326,95 @@ function resizeTree(){
   buildTreeParticles();
 }
 const giftBoxes=[
- {cx:64,by:426,w:66,h:48,d:20,front:['#3f73dd','#163582'],top:['#7aa5ee','#3968c5'],side:['#2a55a4','#132658'],ribbon:'#dfe4f2',bow:'#eef0f8'},
- {cx:121,by:410,w:64,h:57,d:19,front:['#6d56c4','#322273'],top:['#9784e1','#5b45ad'],side:['#4c389b','#21124e'],ribbon:'#e3c9a0',bow:'#f0d8a8'},
- {cx:249,by:425,w:66,h:47,d:20,front:['#2b8c4f','#0d4a2a'],top:['#53bd74','#2a7948'],side:['#1b663e','#0a301d'],ribbon:'#e9cd7b',bow:'#f1d68a'},
- {cx:39,by:435,w:70,h:36,d:16,front:['#e2a73b','#956013'],top:['#ffdd83','#dca83e'],side:['#b57e23','#7d4e0d'],ribbon:'#9d3433',bow:'#a53737'},
- {cx:171,by:436,w:88,h:39,d:19,front:['#d84038','#7e131c'],top:['#f86354','#b42b2a'],side:['#a52326','#5c0b12'],ribbon:'#f0cf76',bow:'#f3d67e'}
+ {orbit:-2.50,radius:108,by:405,w:70,h:36,d:16,front:['#e2a73b','#956013'],top:['#ffdd83','#dca83e'],side:['#b57e23','#7d4e0d'],ribbon:'#9d3433',bow:'#a53737'},
+ {orbit:-2.00,radius:108,by:405,w:66,h:48,d:20,front:['#3f73dd','#163582'],top:['#7aa5ee','#3968c5'],side:['#2a55a4','#132658'],ribbon:'#dfe4f2',bow:'#eef0f8'},
+ {orbit:-1.57,radius:108,by:405,w:64,h:57,d:19,front:['#6d56c4','#322273'],top:['#9784e1','#5b45ad'],side:['#4c389b','#21124e'],ribbon:'#e3c9a0',bow:'#f0d8a8'},
+ {orbit:-1.14,radius:108,by:405,w:88,h:39,d:19,front:['#d84038','#7e131c'],top:['#f86354','#b42b2a'],side:['#a52326','#5c0b12'],ribbon:'#f0cf76',bow:'#f3d67e'},
+ {orbit:-0.64,radius:108,by:405,w:66,h:47,d:20,front:['#2b8c4f','#0d4a2a'],top:['#53bd74','#2a7948'],side:['#1b663e','#0a301d'],ribbon:'#e9cd7b',bow:'#f1d68a'}
 ];
+let treeWishCards=[],wishImageCache=new Map();
+function getWishImage(url){
+  let im=wishImageCache.get(url);
+  if(!im){im=new Image();im.src=url;wishImageCache.set(url,im)}
+  return im;
+}
+function setTreeWishes(items){
+  const slots=[[.36,-1.2],[.52,-2.25],[.47,.15],[.60,1.1],[.40,2.55],[.58,3.35],[.33,4.25],[.66,4.9],[.45,5.55],[.57,2.95]];
+  treeWishCards=(items||[]).slice(0,10).map((item,i)=>{
+    const sl=slots[i%slots.length],cyc=Math.floor(i/slots.length);
+    return {item,img:item.photo?getWishImage(item.photo):null,t:Math.min(.69,sl[0]+cyc*.018),a:sl[1]+cyc*.42,first:i===0};
+  });
+}
+function wrapWishLines(ctx,text,maxWidth,maxLines){
+  const raw=text.replace(/\s+/g,' ').trim().match(/[\u2e80-\u9fff]|[^\s\u2e80-\u9fff]+|\s+/g)||[];
+  const tokens=[];
+  for(const tok of raw){if(tok.trim()&&ctx.measureText(tok).width>maxWidth){for(const ch of tok)tokens.push(ch)}else tokens.push(tok)}
+  const lines=[];let cur='';
+  for(const tok of tokens){
+    if(!tok.trim()){if(cur)cur+=' ';continue}
+    const test=cur?cur+tok:tok;
+    if(ctx.measureText(test).width<=maxWidth||!cur)cur=test;else{lines.push(cur.trimEnd());cur=tok}
+  }
+  if(cur)lines.push(cur.trimEnd());
+  if(lines.length>maxLines){const kept=lines.slice(0,maxLines);let last=kept[maxLines-1];while(last.length>1&&ctx.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);kept[maxLines-1]=last.trimEnd()+'…';return kept}
+  return lines;
+}
+function drawWishString(ctx,cw,ch,pr){
+  ctx.strokeStyle='rgba(255,220,140,.78)';ctx.lineWidth=Math.max(.65,1*pr);
+  ctx.beginPath();ctx.moveTo(0,-ch/2);ctx.lineTo(0,-ch/2-cw*.34);ctx.stroke();
+  ctx.fillStyle='#ffe5a1';ctx.beginPath();ctx.arc(0,-ch/2-cw*.34,Math.max(1.2,2.1*pr),0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(255,222,140,.18)';ctx.beginPath();ctx.arc(0,-ch/2-cw*.34,Math.max(3.5,6*pr),0,6.283);ctx.fill();
+}
+function drawWishCards(cx,cy,w,h,cosT,sinT,focal,scatter,t){
+  if(!treeWishCards.length||scatter>.88)return;
+  const ctx=treeCtx,fade=Math.max(0,1-scatter*1.4),baseR=w*.395,top=h*.132,treeH=h*.742;
+  const list=[];
+  for(let i=0;i<treeWishCards.length;i++){
+    const c=treeWishCards[i],theta=c.a+treeState.angle,R=(baseR*Math.pow(c.t,.88)+4)*1.035;
+    const wx=Math.cos(theta)*R,wz=Math.sin(theta)*R,wy=(top+c.t*treeH)-h*.5;
+    const y1=wy*cosT-wz*sinT,z2=wy*sinT+wz*cosT,pr=focal/(focal+z2);
+    list.push({c,i,sx:cx+wx*pr,sy:cy+y1*pr,pr,z2});
+  }
+  list.sort((a,b)=>b.z2-a.z2);
+  for(const o of list){
+    const {c,i,sx,sy,pr}=o,depth=Math.max(.55,Math.min(1,.64+((pr-.82)/.38)*.36));
+    ctx.save();ctx.globalAlpha=fade*depth;ctx.translate(sx,sy);ctx.rotate(Math.sin(t*.0007+i*1.7)*.03+(treeState.tilt*.22));
+    const img=c.img,hasPhoto=img&&img.complete&&img.naturalWidth;
+    if(hasPhoto){
+      const cw=w*(i===0?.16:.145)*pr,pad=cw*.085,iw=cw-pad*2,ih=iw*.94,ch=pad+ih+cw*.28+pad;
+      drawWishString(ctx,cw,ch,pr);
+      ctx.shadowColor='rgba(255,211,124,.5)';ctx.shadowBlur=cw*.28;
+      ctx.fillStyle='#fff9ed';ctx.fillRect(-cw/2,-ch/2,cw,ch);
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(120,85,42,.42)';ctx.lineWidth=Math.max(.8,1.2*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
+      ctx.save();ctx.beginPath();ctx.rect(-cw/2+pad,-ch/2+pad,iw,ih);ctx.clip();
+      const ir=img.naturalWidth/img.naturalHeight,br=iw/ih;let sw,sh,ix,iy;
+      if(ir>br){sh=img.naturalHeight;sw=sh*br;ix=(img.naturalWidth-sw)/2;iy=0}else{sw=img.naturalWidth;sh=sw/br;ix=0;iy=(img.naturalHeight-sh)/2}
+      ctx.drawImage(img,ix,iy,sw,sh,-cw/2+pad,-ch/2+pad,iw,ih);
+      let vg=ctx.createLinearGradient(0,-ch/2+pad+ih*.55,0,-ch/2+pad+ih);vg.addColorStop(0,'rgba(20,10,20,0)');vg.addColorStop(1,'rgba(20,10,20,.22)');ctx.fillStyle=vg;ctx.fillRect(-cw/2+pad,-ch/2+pad,iw,ih);
+      ctx.restore();
+      const cap=(c.item.author||'冬夜来信').trim().slice(0,14);
+      ctx.fillStyle='#5a422c';ctx.font=`${Math.max(6,Math.round(cw*.165))}px Georgia,"Songti SC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cap,0,ch/2-cw*.13);
+    } else {
+      const cw=w*(i===0?.195:.175)*pr,ch=cw*1.35;
+      drawWishString(ctx,cw,ch,pr);
+      ctx.shadowColor='rgba(255,211,124,.5)';ctx.shadowBlur=cw*.22;
+      ctx.fillStyle='#fff8e6';ctx.fillRect(-cw/2,-ch/2,cw,ch);
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(120,85,42,.45)';ctx.lineWidth=Math.max(.8,1.2*pr);ctx.strokeRect(-cw/2+.5,-ch/2+.5,cw-1,ch-1);
+      ctx.strokeStyle='rgba(176,139,74,.35)';ctx.lineWidth=Math.max(.5,.8*pr);ctx.strokeRect(-cw/2+cw*.06,-ch/2+cw*.06,cw*.88,ch-cw*.12);
+      const pad=cw*.16,text=(c.item.message||'愿你被星光温柔以待').trim(),fs=Math.max(6,Math.round(cw*.15));
+      ctx.font=`${fs}px "Bradley Hand","Snell Roundhand","Kaiti SC",cursive`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#533c26';
+      const lines=wrapWishLines(ctx,text,cw-pad*2,4),lh=fs*1.42,startY=ch*.015-(lines.length-1)*lh*.5;
+      lines.forEach((line,j)=>ctx.fillText(line,0,startY+j*lh));
+      const author=(c.item.author||'冬夜来信').trim().slice(0,14);
+      ctx.fillStyle='#9e7d4c';ctx.font=`${Math.max(5,Math.round(cw*.112))}px Georgia,"Songti SC",serif`;ctx.fillText('— '+author+' —',0,ch*.365);
+      ctx.fillStyle='#c19a54';ctx.font=`${Math.max(8,Math.round(cw*.17))}px Georgia,serif`;ctx.fillText('✦',0,-ch*.385);
+    }
+    ctx.restore();
+  }
+}
+
 function drawSnowField(cx,groundY,level,t){
   const w=treeState.w,h=treeState.h;
   const sy=groundY+h*.068, rw=w*(.27+.14*level), rh=6+15*level;
@@ -395,7 +480,19 @@ function drawGiftBox(g,level){
   ctx.restore();
 }
 function drawGiftBoxes(level,t){
-  for(const g of giftBoxes) drawGiftBox(g,level,t);
+  const w=treeState.w,h=treeState.h,cx=w*.5,cy=h*.5,focal=h*1.55,cosT=Math.cos(treeState.tilt),sinT=Math.sin(treeState.tilt);
+  const items=[];
+  for(const g of giftBoxes){
+    const ang=g.orbit+treeState.angle,x1=Math.cos(ang)*g.radius,z1=Math.sin(ang)*g.radius,yrel=g.by-cy;
+    const y1=yrel*cosT-z1*sinT,z2=yrel*sinT+z1*cosT,pr=focal/(focal+z2);
+    items.push({g,sx:cx+x1*pr,sy:cy+y1*pr,pr,z2});
+  }
+  items.sort((a,b)=>b.z2-a.z2);
+  for(const it of items){
+    treeCtx.save();treeCtx.translate(it.sx,it.sy);treeCtx.scale(it.pr,it.pr);
+    drawGiftBox({...it.g,cx:0,by:0},level);
+    treeCtx.restore();
+  }
 }
 function drawSnowFront(cx,groundY,level,t){
   const w=treeState.w,h=treeState.h,sy=h-1,rw=w*(.33+.1*level),rh=9+12*level;
@@ -462,10 +559,17 @@ function drawTreeParticles(t){
     }
   }
   treeCtx.globalAlpha=1;treeCtx.globalCompositeOperation='source-over';
+  drawWishCards(cx,cy,w,h,cosT,sinT,focal,treeState.scatter,t);
   const snowLevel=Math.max(0,Math.min(1,treeState.snow));
   drawSnowField(cx,groundY,snowLevel,t);
   drawGiftBoxes(snowLevel,t);
   drawSnowFront(cx,groundY,snowLevel,t);
+  const starBaseY=46,starLy=starBaseY-cy,starY=cy+starLy*cosT*(focal/(focal+starLy*sinT));
+  const sf=1-Math.max(0,Math.min(1,treeState.scatter*1.45)),hover=star.matches(':hover')?1.09:1;
+  const sScale=sf*hover*(1+.03*Math.sin(t*.0017)),sRot=treeState.angle*57.2958+treeState.tilt*18+Math.sin(t*.0007)*1.5;
+  const tr='translateX(-50%) translateY('+(starY-starBaseY).toFixed(2)+'px) rotate('+sRot.toFixed(2)+'deg) scale('+sScale.toFixed(3)+')';
+  if(tr!==treeState.starTr){star.style.transform=tr;treeState.starTr=tr}
+  star.style.opacity=sf.toFixed(3);star.style.pointerEvents=sf<.2?'none':'auto';
   requestAnimationFrame(drawTreeParticles);
 }
 
@@ -488,8 +592,8 @@ document.querySelector('#letterEnter').onclick=enterStarlight;
 const guestPhoto=document.querySelector('#guestPhoto'),photoPreview=document.querySelector('#photoPreview'),fileName=document.querySelector('#fileName'),guestList=document.querySelector('#guestList'),qrModal=document.querySelector('#qrModal'),qrImage=document.querySelector('#qrImage'),qrUrl=document.querySelector('#qrUrl'),qrWarning=document.querySelector('#qrWarning');
 guestPhoto.addEventListener('change',()=>{const file=guestPhoto.files[0];if(!file){photoPreview.style.display='none';fileName.textContent='未选择图片 · 最大 4MB';return}fileName.textContent=file.name+' · '+Math.ceil(file.size/1024)+'KB';const reader=new FileReader();reader.onload=()=>{photoPreview.src=reader.result;photoPreview.style.display='block'};reader.readAsDataURL(file)});
 function renderGuest(item){const card=document.createElement('article');card.className='guest-entry';if(item.photo){const img=document.createElement('img');img.src=item.photo;img.alt='来信照片';card.append(img)}const copy=document.createElement('div');copy.className='guest-copy';const author=document.createElement('strong');author.textContent='✦ '+(item.author||'冬夜来信');copy.append(author);if(item.message){const p=document.createElement('p');p.textContent=item.message;copy.append(p)}const time=document.createElement('time');time.textContent=new Date(item.createdAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});copy.append(time);card.append(copy);guestList.append(card)}
-async function loadGuests(){try{const r=await fetch('/api/wishes');if(!r.ok)return;const items=await r.json();guestList.innerHTML='';items.forEach(renderGuest);if(items.length)message.textContent=`北极邮局已收到 ${items.length} 份星光。`}catch(e){message.textContent='本地预览模式：启动 server.mjs 后可共享照片和祝福。'}}loadGuests();
-document.querySelector('#guestSubmit').onclick=async()=>{const author=document.querySelector('#guestAuthor').value.trim()||'冬夜来信',msg=document.querySelector('#guestMessage').value.trim(),file=guestPhoto.files[0];if(file&&file.size>4*1024*1024){message.textContent='图片不能超过 4MB，请压缩后再试。';return}if(!msg&&!file){message.textContent='请写一句祝福，或选择一张照片。';return}const form=new FormData();form.append('author',author);form.append('message',msg);if(file)form.append('photo',file);const button=document.querySelector('#guestSubmit');button.disabled=true;button.textContent='正在寄出…';try{const r=await fetch('/api/wishes',{method:'POST',body:form});if(!r.ok)throw new Error(await r.text());const item=await r.json();guestList.prepend((()=>{const old=guestList.innerHTML;guestList.innerHTML='';renderGuest(item);guestList.insertAdjacentHTML('beforeend',old);return document.createDocumentFragment()})());document.querySelector('#guestAuthor').value='';document.querySelector('#guestMessage').value='';guestPhoto.value='';photoPreview.style.display='none';fileName.textContent='未选择图片 · 最大 4MB';fire();message.textContent='你的星愿已挂在树上，愿它被冬夜听见。'}catch(e){message.textContent='寄出失败：'+e.message}finally{button.disabled=false;button.textContent='挂上圣诞树'}};
+async function loadGuests(){try{const r=await fetch('/api/wishes');if(!r.ok)return;const items=await r.json();guestList.innerHTML='';items.forEach(renderGuest);setTreeWishes(items);if(items.length)message.textContent=`北极邮局已收到 ${items.length} 份星光。`}catch(e){message.textContent='本地预览模式：启动 server.mjs 后可共享照片和祝福。'}}loadGuests();
+document.querySelector('#guestSubmit').onclick=async()=>{const author=document.querySelector('#guestAuthor').value.trim()||'冬夜来信',msg=document.querySelector('#guestMessage').value.trim(),file=guestPhoto.files[0];if(file&&file.size>4*1024*1024){message.textContent='图片不能超过 4MB，请压缩后再试。';return}if(!msg&&!file){message.textContent='请写一句祝福，或选择一张照片。';return}const form=new FormData();form.append('author',author);form.append('message',msg);if(file)form.append('photo',file);const button=document.querySelector('#guestSubmit');button.disabled=true;button.textContent='正在寄出…';try{const r=await fetch('/api/wishes',{method:'POST',body:form});if(!r.ok)throw new Error(await r.text());const item=await r.json();setTreeWishes([item,...treeWishCards.map(c=>c.item)]);guestList.prepend((()=>{const old=guestList.innerHTML;guestList.innerHTML='';renderGuest(item);guestList.insertAdjacentHTML('beforeend',old);return document.createDocumentFragment()})());document.querySelector('#guestAuthor').value='';document.querySelector('#guestMessage').value='';guestPhoto.value='';photoPreview.style.display='none';fileName.textContent='未选择图片 · 最大 4MB';fire();message.textContent='你的星愿已挂在树上，愿它被冬夜听见。'}catch(e){message.textContent='寄出失败：'+e.message}finally{button.disabled=false;button.textContent='挂上圣诞树'}};
 document.querySelector('#qrOpen').onclick=()=>{const url=location.href;qrImage.src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(url);qrUrl.textContent=url;qrWarning.textContent=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'当前是本机地址，手机无法扫描访问；部署到公网 HTTPS 后二维码才可分享。':'';qrModal.classList.add('open')};document.querySelector('#qrClose').onclick=()=>qrModal.classList.remove('open');qrModal.onclick=e=>{if(e.target===qrModal)qrModal.classList.remove('open')};
 </script>
 </body></html>
