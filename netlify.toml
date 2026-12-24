@@ -13,8 +13,3 @@
   from = "/api/wishes"
   to = "/.netlify/functions/wishes"
   status = 200
-
-[[redirects]]
-  from = "/uploads/*"
-  to = "/.netlify/functions/wishes?photo=:splat"
-  status = 200

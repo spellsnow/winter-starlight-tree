@@ -6,6 +6,8 @@
 - 访客扫码后上传照片与祝福
 - 本地 Node 服务预览；生产环境使用 Netlify Functions + Netlify Blobs
 
+线上站点：[spellsnow-winter-starlight-tree.netlify.app](https://spellsnow-winter-starlight-tree.netlify.app)
+
 ## 本地预览
 
 需要 Node.js 22+：

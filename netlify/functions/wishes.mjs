@@ -83,7 +83,7 @@ export default async req => {
       const name = `${id}.${type.ext}`;
       const bytes = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
       await photos().set(`photo/${name}`, bytes);
-      photo = `/uploads/${name}`;
+      photo = `/api/wishes?photo=${encodeURIComponent(name)}`;
     }
 
     const entry = {
