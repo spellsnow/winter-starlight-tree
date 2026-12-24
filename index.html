@@ -20,6 +20,27 @@ main{position:relative;z-index:3;min-height:100vh;width:min(100%,900px);margin:a
 @media (min-width:521px){main{width:min(100vw,540px);min-height:960px;padding:42px 18px 52px}.stage{height:540px}.tree{transform:scale(1.04)}.tree:hover{transform:scale(1.04)}.guest-card{margin-bottom:40px}}
 @media (max-width:520px){body{background:radial-gradient(ellipse at 50% 18%,#1a4054 0,#0b2538 34%,#071525 74%)}main{width:100vw;min-height:177.777vw;max-width:540px;padding:28px 14px 42px}.eyebrow{font-size:9px;letter-spacing:.29em}.date{margin-top:8px;font-size:11px}h1{font-size:clamp(36px,11vw,54px);letter-spacing:.02em}.lead{max-width:320px;font-size:13px;line-height:1.8}.count{margin-top:14px;font-size:11px}.panel{margin-top:14px;padding:7px 5px 15px;border-radius:27px;background:linear-gradient(180deg,#ffffff0b,#ffffff02);box-shadow:0 18px 55px #0007}.stage{height:clamp(380px,52vh,460px);min-height:380px}.tree{transform:scale(.8);margin-top:0}.tree:hover{transform:scale(.8)}.moon{right:4%;top:20px;width:54px;height:54px}.hint{padding:0 12px;line-height:1.6}.message{min-height:40px;margin-top:7px;font-size:13px}.controls{gap:7px}.btn{padding:9px 12px;font-size:12px}.guest-card{margin:14px 0 24px;padding:15px;border-radius:21px}.guest-card h2{font-size:16px}.footer{margin-top:22px}}
 @media (orientation:landscape) and (max-height:600px){main{width:min(100vw,540px);padding-top:18px}.intro .envelope{transform:scale(.72)}.intro-label{margin-top:8px}.stage{height:360px}.tree{transform:scale(.7)}.tree:hover{transform:scale(.7)}}
+
+
+/* North Pole mail: match the opening envelope's warm paper + wax seal palette */
+.guest-card{position:relative;isolation:isolate;border:1px solid #b28b4f88;background:linear-gradient(135deg,#fbf1d7,#ecd7a8 56%,#dbc18d);color:#5a3c24;box-shadow:0 18px 52px #0006,inset 0 0 40px #845a2933}
+.guest-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 42%),radial-gradient(circle at 88% 0%,rgba(217,119,105,.13),transparent 34%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.guest-card h2{color:#5a351f}
+.guest-card p{color:#6b5136}
+.guest-card .guest-form input,.guest-card .guest-form textarea{border-color:#b58b4f90;background:#fff9e8cc;color:#4e3320}
+.guest-card .guest-form input::placeholder,.guest-card .guest-form textarea::placeholder{color:#8a6d50;opacity:.9}
+.guest-card .guest-form input:focus,.guest-card .guest-form textarea:focus{border-color:#a55249;box-shadow:0 0 0 3px #d9776933;background:#fffaf0}
+.guest-card .photo-pick{color:#5f452e}
+.guest-card .file-label{border-color:#9f7444;background:#fff8e280;color:#5d3b24}
+.guest-card .preview{border-color:#b28b4f}
+.guest-card .guest-entry{border:1px solid #b28b4f77;background:linear-gradient(135deg,#fbf1d7,#e3c996);box-shadow:0 5px 18px #6b4a2622}
+.guest-card .guest-entry img{border-bottom:1px solid #b28b4f66}
+.guest-card .guest-copy strong{color:#7a3a2e}
+.guest-card .guest-copy p{color:#4e3824}
+.guest-card .guest-copy time{color:#80633f}
+.guest-card .btn{color:#5a351f;border-color:#b58b4f99;background:#fff9e84d}
+.guest-card .btn:hover{background:#fff9e8b3}
+.guest-card .btn.primary{border:0;background:linear-gradient(135deg,#d97769,#923d49);color:#ffe6b4;box-shadow:0 8px 22px #5c263655}
 </style>
 </head>
 <body>
